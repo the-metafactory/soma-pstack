@@ -162,6 +162,13 @@ arena's runner roster, screens them against its design red flags, and implements
 implementation keeps fighting the sketch, it scraps it and returns to the arena. It declares no `route:`, so `no-comments` step 3 (for fixes that
 need a new shape) and `figure-it-out` Phase B (for one-way-door decisions) link to its SKILL.md, which the agent reads and follows. It has no live probe yet.
 
+[no-prose](skills/no-prose/SKILL.md) is a command, `/no-prose`, that audits agent-facing prose: it deletes claims that
+restate code, turns enforceable rules into checks that fail on a real violation, and keeps the rest only if it survives a
+blinded ablation run by the Eval card. Deleting a whole skill, card or doc waits for the principal's yes, and a change to the
+principal's policy or purpose text is a proposal. The audit probe on `worktree-audit` and the gap list against Soma's
+skill lint and ablation runner are under [`docs/verification/soma-1195/`](docs/verification/soma-1195/) and in
+[`docs/upstream-playbooks-review.md`](docs/upstream-playbooks-review.md).
+
 ## Member gate
 
 Use Bun 1.3 or newer (for its built-in YAML parser) and Arc 0.46.1 or newer
