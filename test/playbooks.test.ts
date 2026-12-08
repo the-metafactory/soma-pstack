@@ -155,6 +155,19 @@ test("the eval card carries upstream's blinding rules", () => {
   expect(steps).toMatch(/from the files it opened and the shape of its code/);
 });
 
+test("the eval card carries the controls upstream added at aa9d1df", () => {
+  const card = readCard("eval.md");
+  const steps = stepsOf(card).join("\n");
+  expect(steps).toMatch(/preregister[^\n]*exclusion rule and the promote threshold/);
+  expect(steps).toMatch(/unmodified control arm on identical \`\(task, model\)\` cells/);
+  expect(steps).toMatch(/negative-control task/);
+  expect(steps).toMatch(/swap the A\/B order across two passes and count an order flip as a tie/);
+  expect(steps).toMatch(/simply the longer outputs/);
+  expect(steps).toMatch(/intention-to-treat totals/);
+  expect(steps).toMatch(/blinded baseline-versus-variant pairs/);
+  expect(card).not.toMatch(/medium-fast/);
+});
+
 test("the bug-fix card seeds hypotheses with how and why and commits the failing repro first", () => {
   const steps = stepsOf(readCard("bug-fix.md")).join("\n");
   expect(steps).toMatch(/seeded with `how` over the affected subsystem and `why` for its regression history/);
