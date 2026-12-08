@@ -45,3 +45,43 @@ These cards were written on 2026-10-27 after the first review, adapted to Soma.
 | `autopilot-full.md` and `autopilot-stack.md` | Both are built on many parallel cloud agents, the unported `swarm` skill and merge authority. Revisit when more machines are available (clawbox and the new Mac mini). |
 | `orchestrate.md` | It needs the `orch.ts` runtime and dozens to hundreds of agents. `orienteer` and ranger fill this role. Its brief template could sharpen the own-delegated-work principle later. |
 | `visual-parity.md` | Pixel-exact migration against a frozen baseline has not come up as a recurring task shape. Revisit when one does. |
+
+## Eval card synced to `aa9d1df`
+
+On 2026-12-09 `eval.md` was synced to upstream commit `aa9d1df` (cursor/plugins#1422), which added controls to the Eval playbook. The `playbooks` member's pin stays at `c742dd6`: 18 other cards changed upstream between the two commits, and their re-port is soma#1215 (S18). Until then this card is ahead of the member's pin.
+
+| Upstream control at `aa9d1df` | Card here |
+| --- | --- |
+| Scale the design to the change; use only controls that can change the merge decision | **You own** line |
+| Preregistration: freeze variants, tasks, checks, exclusion rule and promote threshold | Step 1, criterion C2 |
+| Paired control arm on identical `(task, model)` cells | Steps 1 and 4 |
+| Negative-control task | Step 1 |
+| Ablation (minimal subset or leave-one-out) for multi-part edits | Step 1 |
+| Deterministic checks first; rubric only for subjective dimensions | Steps 1 and 5 |
+| Pilot the baseline for ceiling or floor effects | Step 3 |
+| `k >= 2` trials per cell, spread or `pass^k`, gaps inside noise inconclusive | Step 4 |
+| Judge from another vendor; skip it when deterministic checks decide | Step 5, through arena Phase C |
+| Swapped-order pairwise judging, flips as ties, verbosity-bias check | Step 5 |
+| Treatment opened the variant, control read no sibling variant, git history or other run | Step 6 |
+| Intention-to-treat totals before any per-protocol slice | Step 6 |
+| Blinded baseline-versus-variant pairs for prose or judgment | Step 7 and the Reply line |
+
+Omitted: the line that runs dispatch-only agents on `claude-opus-5-5-medium-fast`, and "per the Subagents section". Soma keeps model routing out of card prose (soma#1194 decision D1: model-specific text lives in route notes that name their model), and the pack has no Subagents section. The `agent-transcripts/` path and the warning against globbing `~/.cursor/projects/*/` are Cursor paths; the card keeps the rule as "from its transcript or trail".
+
+## `no-prose`
+
+The `no-prose` member is a port of upstream `pstack/skills/no-prose/SKILL.md` at `aa9d1df`. Adaptations: the inventory names Soma and Claude Code locations next to Cursor's; the principle is read from Soma's `encode-lessons-in-structure.md`; the judge comes from arena Phase C. Three guards are added from Soma's policy: edit the source, never an installed or projected copy; changes to the principal's behavior policy or purpose text are proposals; deleting a whole skill, card or doc waits for the principal's yes. A probe on `skills/worktree-audit` is in [`verification/soma-1195/`](verification/soma-1195/no-prose-worktree-audit.md).
+
+## Gap list for the skill lint (S1) and the ablation runner (S3)
+
+What these two ports already cover of soma#1196 (S1, `soma skill check`) and soma#1199 (S3, the ablation runner), and what those nodes still build.
+
+**S1.** `no-prose` is an agent procedure, not a deterministic check, so S1's stop condition does not fire.
+
+- Covered: the rule that a mechanically enforceable claim becomes a check (Step 2), which is what S1 is; byte counts before and after (Step 1).
+- Not covered: every S1 violation class (method section outside route notes, ceremony, dead path, model name, missing ideal result), file-and-line reports, an exit code, the shrink-only baseline, and failing on an unreadable directory. `no-prose` classifies claims as restating code, enforceable or judgment; it never inspects the shape of the prose that remains. The probe shows the two find different things in the same file.
+
+**S3.** The Eval card and `no-prose` Steps 3 and 4 specify the experiment; nothing in either runs it.
+
+- Covered as design: preregistered prune rule and threshold; arms that match S3's old, new and none (`no-prose`'s Conditions A, B and C, though its B is "domain-only", not a rewritten variant); replicates per cell; blind grading by sanitized label; a judge from another family (arena Phase C); swapped order; deterministic checks before the judge; transcript audit of opened files and leaks; intention-to-treat totals.
+- Not covered: the one command that runs a task set across variants; a sandboxed Soma home per arm; the task-set and rubric file formats and the refusal to start without a rubric; the stub executor and judge seam; side effects extracted from transcripts into the report; tokens, wall time and cost per variant; the `could-not-run` verdict on a judge or task failure; and who confirms the rubric (S3 requires the principal's confirmation, the card only freezes it).
