@@ -38,6 +38,7 @@ const noToolSignal: Record<string, string> = {
   correct: "A repeated mistake requires history and judgment.",
   "create-verification-skill": "A missing verification surface requires project assessment.",
   "no-comments": "Readiness for review or redundant comments requires context; an edit alone is insufficient.",
+  "no-prose": "A prose audit requires an explicit request.",
   "bug-fix-test": "Knowing a bug was fixed requires context; a test command alone is insufficient.",
   "show-me-your-work": "Unattended or multi-phase work is task context.",
   "blast-radius": "A change's effects beyond its diff require judgment.",
