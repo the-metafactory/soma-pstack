@@ -155,6 +155,11 @@ test("the eval card carries upstream's blinding rules", () => {
   expect(steps).toMatch(/from the files it opened and the shape of its code/);
 });
 
+test("the playbooks manifest records that the eval card is ahead of the member pin", () => {
+  expect(readFileSync(resolve(member, "arc-manifest.yaml"), "utf8"))
+    .toMatch(/references\/eval\.md is synced to aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb, ahead\n# of this pin/);
+});
+
 test("the eval card carries the controls upstream added at aa9d1df", () => {
   const card = readCard("eval.md");
   const steps = stepsOf(card).join("\n");

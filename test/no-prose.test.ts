@@ -24,7 +24,7 @@ test("no-prose pins upstream aa9d1df", () => {
   expect(manifest.capabilities.secrets).toEqual([]);
 });
 
-test("every relative link resolves, and the principle it applies exists by its Soma path", () => {
+test("every relative link resolves, and the principle is named by its path under the Soma skills directory", () => {
   const links = [...skill.matchAll(/\]\((\.[^)]+)\)/g)].map(match => match[1]!);
   expect(links).toContain("../playbooks/references/eval.md");
   expect(links.filter(link => !existsSync(resolve(member, link)))).toEqual([]);
