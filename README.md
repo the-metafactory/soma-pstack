@@ -37,7 +37,8 @@ The declaration schema and command-position matching contract live in
 A nudge's text states in one sentence what the next action must satisfy; it
 may name `{path}` as a reference but does not order the agent to read it.
 `bun scripts/check-pack.ts` validates each declaration's shape and regex syntax,
-and rejects empty text and text that orders a read of `{path}`.
+and rejects empty text and text in which read, open, see, consult or inspect
+is followed within the same sentence by `{path}`.
 Run `bun test test/check-pack.test.ts test/nudges.test.ts` for the regressions.
 Set `SOMA_REPO` to a Soma checkout with the nudge support and dependencies
 installed to also test `arc install`, Soma installation, emitted hooks, and

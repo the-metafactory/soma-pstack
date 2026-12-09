@@ -145,7 +145,7 @@ function checkMemberManifest(member: string, path: string, errors: string[]): vo
   }
 }
 
-const ordersFileRead = /\b(?:read|open|see|consult)\s+\{path\}/i;
+export const ordersFileRead = /\b(?:read|open|see|consult|inspect)\b[^.]{0,40}\{path\}/i;
 
 function checkNudges(value: unknown, path: string, errors: string[]): void {
   if (!Array.isArray(value)) {

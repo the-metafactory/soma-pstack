@@ -5,6 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { ordersFileRead } from "../scripts/check-pack";
 
 const root = resolve(import.meta.dir, "..");
 const frontmatterOf = (text: string) => YAML.parse(/^---\n([\s\S]*?)\n---/.exec(text)![1]!);
@@ -21,7 +22,7 @@ test("benchmark nudge matches its documented bare executables and points at its 
   expect(new RegExp(rule.tool).test("Bash")).toBe(true);
   expect(new RegExp(rule.tool).test("Read")).toBe(false);
   expect(rule.text).toContain("{path}");
-  expect(rule.text).not.toMatch(/\bread\s+\{path\}/i);
+  expect(ordersFileRead.test(rule.text)).toBe(false);
   expect(rule.text).toMatch(/^Before you report or act on this benchmark number, it must /);
   for (const command of ["hyperfine x", "bench", "benchmark --json", "benchmarks x"]) {
     expect(new RegExp(rule.command).test(command), command).toBe(true);
