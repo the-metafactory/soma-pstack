@@ -24,7 +24,7 @@ That nothing in use or unsaved is lost. Removal is irreversible, so the audit an
 - Use `--force` only for ignored build output. Branches survive; delete one only when asked.
 - Name each other reclaimer with its size before removing it, and skip any the principal keeps.
 
-## Known route
+## Route notes
 
 1. Record `df -h /`. For each repo, run the `worktree-audit` skill's script on it, after a `git fetch` when the base ref may be stale. It suggests a bucket per worktree.
 2. Remove each approved worktree with `git worktree remove <path>`, then run `git worktree prune`.

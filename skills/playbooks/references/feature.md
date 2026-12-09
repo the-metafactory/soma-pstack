@@ -25,7 +25,7 @@ The design. Implementation can be delegated; the decisions cannot.
 - A unit whose implementation admits several valid shapes (error handling, abstraction layer, test structure) goes through [`/arena`](../../arena/SKILL.md): read its SKILL.md and follow it, so its runners surface the alternatives and its cross-judge guards the pick.
 - If the design is contested, read [`/interrogate`](../../interrogate/SKILL.md) and follow it on the design before opening the change.
 
-## Known route
+## Route notes
 
 1. Read the subsystem the feature lands in, and recall prior work on it.
 2. Choose the data shape first: a typed model, a table or registry over branching, a state machine over scattered flags.

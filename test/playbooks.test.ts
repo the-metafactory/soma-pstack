@@ -15,7 +15,7 @@ const sectionOf = (text: string, heading: string) => {
   return found === undefined ? "" : found.slice(heading.length + 1);
 };
 const guardsOf = (card: string) => sectionOf(readCard(card), "Guards");
-const routeOf = (card: string) => sectionOf(readCard(card), "Known route");
+const routeOf = (card: string) => sectionOf(readCard(card), "Route notes");
 
 // Soma's working method projects this table verbatim and rewrites each
 // `references/` pointer to an absolute path, so its header and row shape are a
@@ -40,9 +40,9 @@ test("the cards Soma's classifier hints at exist", () => {
 
 // Moved from Soma's bundled-skill-references test (soma#922): cards are short by
 // contract, cheap enough to load per run. A card is a contract card (soma#1201):
-// the five headings in this order, an optional Known route for the remaining
+// the five headings in this order, optional Route notes for the remaining
 // method, and no Steps section.
-const CARD_HEADINGS = ["You own", "Criteria", "Anti", "Guards", "Known route", "Principles", "Reply"];
+const CARD_HEADINGS = ["You own", "Criteria", "Anti", "Guards", "Route notes", "Principles", "Reply"];
 const REQUIRED_HEADINGS = ["You own", "Criteria", "Anti", "Guards", "Reply"];
 test("every card is a contract card", () => {
   const misshapen: string[] = [];
@@ -57,7 +57,7 @@ test("every card is a contract card", () => {
     const order = headings.map(heading => CARD_HEADINGS.indexOf(heading));
     if (order.some((rank, index) => index > 0 && rank <= order[index - 1]!)) misshapen.push(`${card}: headings out of order`);
     if (headings.at(-1) !== "Reply") misshapen.push(`${card}: does not end with Reply`);
-    if (stepsOf(text).length !== stepsOf(routeOf(card)).length) misshapen.push(`${card}: numbered steps outside the Known route`);
+    if (stepsOf(text).length !== stepsOf(routeOf(card)).length) misshapen.push(`${card}: numbered steps outside the Route notes`);
     if (!guardsOf(card).split("\n").some(line => line.startsWith("- "))) misshapen.push(`${card}: no guard`);
   }
   expect(misshapen).toEqual([]);

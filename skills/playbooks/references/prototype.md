@@ -22,7 +22,7 @@ The decision and the comparison evidence. The principal owns the choice.
 - Drive each variant through `verify-<project>` (or `run`). Capture a screenshot for each, or the measured number for behaviour or timing.
 - The principal picks.
 
-## Known route
+## Route notes
 
 1. Name the decision the prototype settles. No decision → Feature card.
 2. Build 2–3 throwaway variants with the `prototype` skill. UI variants go behind one switcher.

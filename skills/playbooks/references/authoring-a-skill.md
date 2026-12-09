@@ -4,7 +4,7 @@
 
 ## You own
 
-What the skill asks for, not how the agent gets there. A skill holds five kinds of content: the ideal result, tools, guards, facts and gotchas, and optional route notes for a named model (Soma's `docs/skill-contract.md`). A procedure that must run the same way every time is code: a script, a CLI verb or a check. Keep only prose that changes a decision.
+What the skill asks for, not how the agent gets there. A skill holds five kinds of content: the ideal result, tools, guards, facts and gotchas, and optional route notes, scoped to named models with `(model: …)` (Soma's `docs/skill-contract.md`). A procedure that must run the same way every time is code: a script, a CLI verb or a check. Keep only prose that changes a decision.
 
 ## Criteria
 
@@ -17,7 +17,7 @@ What the skill asks for, not how the agent gets there. A skill holds five kinds 
 ## Anti
 
 - A draft that lists steps for the agent and names no ideal result is not ready for review (probe: `soma skill check` reports `method-section` or `missing-ideal-result`).
-- No step list or model name outside a `Route notes (model: …)` section (probe: `soma skill check`).
+- No step list or model name outside a `Route notes` section (probe: `soma skill check`).
 - No rule a check already enforces is restated in prose (probe: grep the doctrine for it).
 
 ## Guards
@@ -25,9 +25,9 @@ What the skill asks for, not how the agent gets there. A skill holds five kinds 
 - Run `soma skill check <skill-dir>` before you ask for review. A new skill has no violation; a changed skill adds none to its baseline.
 - Validate before you call it done: frontmatter has `name` and `description`, every referenced file exists, links resolve.
 - Project it with `soma install` and read the projected copy once.
-- A route note names its model and stays only while it changes the result on that model.
+- A route note written for one model names it as `Route notes (model: …)` and stays only while it changes the result on that model.
 
-## Known route
+## Route notes
 
 1. Check that no existing skill or reference already covers this; extend it instead of adding a second home.
 2. Write the ideal result first, then the `description`: when to use the skill and when not.

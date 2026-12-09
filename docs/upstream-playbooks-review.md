@@ -75,12 +75,12 @@ On 2026-12-09 the cards were re-ported to upstream `aa9d1df`, which matches upst
 | Upstream change | Card here |
 | --- | --- |
 | `multi-phase-plan.md` cut to five steps; adds the perf box (metric, trunk baseline, failing number) and review before merge for a PR that changes an interaction | `planning.md` Guards |
-| `opening-a-pr.md` cut to three paragraphs | `opening-a-pr.md`: the format moved to criterion C4, the method to the Known route |
+| `opening-a-pr.md` cut to three paragraphs | `opening-a-pr.md`: the format moved to criterion C4, the method to the Route notes |
 | Default models and the fast-or-standard speed choice changed in bug fix, feature, refactoring, perf issue, hillclimb, autonomous run, forensics, session pickup and cleanup | Nothing: the cards never carried model routing |
 | `how` replaced by "trace the subsystem" in bug fix, feature, investigation, refactoring, perf issue and hillclimb | Nothing: the pack ships `how`, and the investigation card already routes through `TraceMechanics` |
 | `babysit.md`, `orchestrate.md`, `autopilot-*.md`, `shipping.md` watcher wording | Nothing: not ported, or Cursor-only |
 
-A contract card states **You own**, **Criteria**, **Anti**, **Guards** and **Reply**. A step that was a guard (an evidence, permission, review or safety boundary, such as reproducing on the named surface before the fix or pushing only under approval) moved under Guards, and the remaining steps sit under an optional **Known route** the agent may follow, shorten or replace. `test/playbooks.test.ts` holds each card's guards from before the move, so a guard lost in a later edit fails the suite. The shipping card keeps its merge preconditions as Guards until soma#1210 (S13) decides where the merge gate lives.
+A contract card states **You own**, **Criteria**, **Anti**, **Guards** and **Reply**. A step that was a guard (an evidence, permission, review or safety boundary, such as reproducing on the named surface before the fix or pushing only under approval) moved under Guards, and the remaining steps sit under optional **Route notes** the agent may follow, shorten or replace. The section was first named Known route; on 2026-12-09 it took the skill contract's name, `Route notes`, where a route note without `(model: …)` is a route any model may take (soma#1194). `test/playbooks.test.ts` holds each card's guards from before the move, so a guard lost in a later edit fails the suite. The shipping card keeps its merge preconditions as Guards until soma#1210 (S13) decides where the merge gate lives.
 
 ## Authoring card and the skill contract (soma#1197)
 

@@ -22,7 +22,7 @@ The measurement. Every change is tied to a number, not to reading the source.
 - Make one change per measurement. Keep a change only when the metric moves past noise and the suites stay green; revert the rest.
 - Measure again with the same harness and compare the captured artifacts.
 
-## Known route
+## Route notes
 
 1. Name the metric, the workload that shows the complaint, and the target. Use the principal's numbers when given.
 2. A large capture goes through the Forensics card.

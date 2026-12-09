@@ -25,7 +25,7 @@ The reviewer's first minute. The diff shows what changed; the PR says why, what 
 - Open the PR ready, not as a draft, then read it back with `gh pr view` before you state its status.
 - Opening a PR does not start a review loop. Drive review per `pilot-review-loop` only when asked or when the brief says so, and land per the Shipping card.
 
-## Known route
+## Route notes
 
 1. Work in a worktree when other work shares the checkout.
 2. Shape small, ordered, landable commits. A commit body states the change, not the subject again, and ends with the attribution lines.

@@ -27,7 +27,7 @@ Large or cross-cutting structural work does not fit this card: offer the princip
 - Prove behavior is unchanged on the real artifact; for a large reshape, diff old against new output.
 - Keep the change only if it lowers what a reader must hold; otherwise revert it.
 
-## Known route
+## Route notes
 
 1. Name the structure the code is missing, and the target shape you would build today.
 2. Subtract before adding: delete dead code, one-caller wrappers and orphan references first.

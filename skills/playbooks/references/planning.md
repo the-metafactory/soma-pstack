@@ -23,7 +23,7 @@ The slices, their blockers and live probes. The principal owns the go to execute
 - No plan file unless the principal asks; one would go in `docs/plans/` and be deleted on completion.
 - Hand back and stop. Execution starts only on the principal's go.
 
-## Known route
+## Route notes
 
 1. 1–2 PRs with an obvious approach → skip; run Feature.
 2. Settle open questions with the Prototype card first.
