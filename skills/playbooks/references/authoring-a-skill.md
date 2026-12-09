@@ -10,7 +10,7 @@ What the skill asks for, not how the agent gets there. A skill holds five kinds 
 
 - C1: `SKILL.md` states the ideal result: what done looks like, the deliverable's format and the taste it is judged by (probe: its `## Ideal result` section).
 - C2: Every other line is a tool (an exact command, path, flag or API shape), a guard (a permission, evidence, review or safety boundary) or a fact or gotcha (dated where it can go stale) (probe: read each section against the five kinds).
-- C3: `soma skill check <skill-dir>` exits 0 (probe: its output).
+- C3: `soma skill check <skill-dir>` exits 0 on a new skill, and adds no violation to a changed skill's baseline (probe: its output).
 - C4: Frontmatter has `name` and `description`, and the `description` says when to use the skill and when not (probe: read the head of the file).
 - C5: The projected copy matches the source (probe: diff after install).
 
