@@ -9,8 +9,8 @@ const script = resolve(import.meta.dir, "../skills/arena/scripts/codex-sandbox.t
 const roots: string[] = [];
 afterAll(() => roots.splice(0).forEach(root => rmSync(root, { recursive: true, force: true })));
 
-const header = (sandbox: string, approval = "never") =>
-  ["OpenAI Codex v0.175.0", "--------", "workdir: /w", "model: m", `approval: ${approval}`, `sandbox: ${sandbox}`, "session id: 1", "--------", ""].join("\n");
+const header = (sandbox: string, approval = "never", workdir = "/w") =>
+  ["OpenAI Codex v0.175.0", "--------", `workdir: ${workdir}`, "model: m", `approval: ${approval}`, `sandbox: ${sandbox}`, "session id: 1", "--------", ""].join("\n");
 
 // A stub codex: it records its arguments and stdin, prints the header it is
 // given, then the body, and exits with STUB_EXIT. STUB_SLEEP keeps it running
@@ -119,6 +119,27 @@ test("a run that prints no header exits non-zero even when codex exits 0", () =>
   const result = run(f, execArgs(f, "read-only"), { header: "Error: not logged in\n" });
   expect(result.code).toBe(4);
   expect(result.stderr).toContain("no session header");
+});
+
+test("a workdir path that contains the word network passes the header check", () => {
+  const f = fixture();
+  const result = run(f, execArgs(f, "read-only"), { header: header("read-only", "never", "/tmp/network-lab") });
+  expect(result.code).toBe(0);
+});
+
+test("a closed header without approval and sandbox lines stops codex and exits 4", () => {
+  const f = fixture();
+  const result = run(f, execArgs(f, "read-only"), { header: "--------\nworkdir: /w\n--------\n", sleep: "5" });
+  expect(result.code).toBe(4);
+  expect(() => readFileSync(join(f.root, "finished"))).toThrow();
+});
+
+test("the session file keeps everything codex printed after the header", () => {
+  const f = fixture();
+  expect(run(f, execArgs(f, "read-only"), { header: header("read-only") }).code).toBe(0);
+  const session = readFileSync(join(f.root, "session.txt"), "utf8");
+  expect(session.startsWith(header("read-only"))).toBe(true);
+  expect(session).toContain("the seat body\n");
 });
 
 test("text before the header, such as the stdin notice, does not hide it", () => {

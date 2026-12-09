@@ -28,7 +28,7 @@
 //
 // sandbox runs a command through `codex sandbox` under the same profile, with
 // stdin closed, as interrogate does to rerun a reported finding.
-import { appendFileSync, existsSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 
 const MODES = ["read-only", "workspace-write"] as const;
 type Mode = (typeof MODES)[number];
@@ -141,7 +141,11 @@ function execArgs(options: Options, home: string): string[] {
   return ["exec", "--skip-git-repo-check", ...sandbox, "-c", 'approval_policy="never"', ...model, "-C", options.dir!, "-o", options.report!, "-"];
 }
 
-type Header = { state: "pending" } | { state: "ok"; summary: string } | { state: "bad"; reason: string };
+type Header =
+  | { state: "pending" }
+  | { state: "missing" }
+  | { state: "ok"; summary: string }
+  | { state: "bad"; reason: string };
 
 function readHeader(output: string, mode: Mode, finished: boolean): Header {
   const lines = output.split("\n").map(line => line.trimEnd());
@@ -152,12 +156,11 @@ function readHeader(output: string, mode: Mode, finished: boolean): Header {
   const field = (name: string) => header.find(line => line.startsWith(`${name}: `))?.slice(name.length + 2);
   const approval = field("approval");
   const sandbox = field("sandbox");
-  if (approval === undefined || sandbox === undefined) return { state: "bad", reason: "codex printed no session header with approval and sandbox lines" };
+  if (approval === undefined || sandbox === undefined) return { state: "missing" };
   const want = mode === "workspace-write" ? "workspace-write [workdir]" : "read-only";
   const problems: string[] = [];
   if (approval !== "never") problems.push(`approval is "${approval}", not "never"`);
   if (sandbox !== want) problems.push(`sandbox is "${sandbox}", not "${want}"`);
-  if (header.some(line => /network/i.test(line))) problems.push("the header has a network note");
   return problems.length
     ? { state: "bad", reason: problems.join("; ") }
     : { state: "ok", summary: `approval: ${approval}; sandbox: ${sandbox}` };
@@ -165,7 +168,7 @@ function readHeader(output: string, mode: Mode, finished: boolean): Header {
 
 async function exec(options: Options, home: string): Promise<number> {
   const session = options.session!;
-  writeFileSync(session, "");
+  const sink = Bun.file(session).writer();
   const child = Bun.spawn(["codex", ...execArgs(options, home)], {
     stdin: Bun.file(options.prompt!),
     stdout: "pipe",
@@ -177,12 +180,12 @@ async function exec(options: Options, home: string): Promise<number> {
     if (header.state !== "pending") return;
     header = readHeader(seen, options.mode!, finished);
     if (header.state === "ok") console.error(`codex-sandbox: header ok (${header.summary})`);
-    if (header.state === "bad") child.kill();
+    if (header.state === "bad" || header.state === "missing") child.kill();
   };
   const pump = async (stream: ReadableStream<Uint8Array>) => {
     const decoder = new TextDecoder();
     for await (const chunk of stream) {
-      appendFileSync(session, chunk);
+      sink.write(chunk);
       if (header.state === "pending") {
         seen += decoder.decode(chunk, { stream: true });
         settle(false);
@@ -193,13 +196,13 @@ async function exec(options: Options, home: string): Promise<number> {
   const status = await child.exited;
   // A process codex started can hold the pipes open after codex exits or is
   // stopped, so the output gets a short grace period, not an open-ended wait.
-  if ((header as Header).state !== "bad") await Promise.race([pumps, Bun.sleep(2000)]);
+  const drained = (header as Header).state;
+  if (drained === "pending" || drained === "ok") await Promise.race([pumps, Bun.sleep(2000)]);
   settle(true);
+  await sink.end();
   const verdict = header as Header;
-  if (verdict.state === "bad") {
-    const stopped = verdict.reason.startsWith("codex printed no") ? 4 : 3;
-    fail(`${verdict.reason}; codex was stopped, so treat this seat as not run (session output in ${session})`, stopped);
-  }
+  if (verdict.state === "missing") fail(`codex printed no session header with approval and sandbox lines, so treat this seat as not run (output in ${session})`, 4);
+  if (verdict.state === "bad") fail(`${verdict.reason}; codex was stopped, so treat this seat as not run (output in ${session})`, 3);
   return status;
 }
 

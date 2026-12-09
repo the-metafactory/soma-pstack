@@ -69,7 +69,7 @@ Before handing back, ask a reviewer on a different model family from the one tha
 - Choices that look risky in hindsight: premature decisions, scope creep or symptom fixes.
 - Gaps the principal could miss on a casual skim.
 
-When the reviewer is `codex`, it reads only the work directory. Copy this run's transcript and the evidence files the log points at into the work directory first, since session stores live under `$HOME`. Write the request to a file, with the Write tool on Claude Code, and start codex with the arena skill's sandbox script, where `<arena-skill-dir>` is the installed arena skill's directory, beside this one:
+When the reviewer is `codex`, it reads only the work directory. Copy this run's transcript and the evidence files the log points at into the work directory first, since session stores live under `$HOME`. Write the request to a file, with the Write tool on Claude Code, and start codex with the arena skill's sandbox script, where `<arena-skill-dir>` is the installed arena skill's directory, beside this one. Without arena installed there is no codex launch: pick a reviewer from another family or report the review as incomplete in Attention.
 
 ```sh
 bun <arena-skill-dir>/scripts/codex-sandbox.ts exec --sandbox read-only --profile review \
