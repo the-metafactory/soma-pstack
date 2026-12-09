@@ -49,13 +49,10 @@ Run arena Phase A (Frame) steps 3 and 4 and arena Phase B (Fan out), with the ch
    scope=$(git rev-parse --show-toplevel)
    git -C "$scope" diff --binary HEAD > "$run/uncommitted.patch"
    printf 'run=%q\nscope=%q\n' "$run" "$scope" > "$run/env"
-   cat >> "$run/env" <<'EOF'
-   fs="{\":root\"=\"read\", \"$HOME\"=\"none\", \"$scope\"=\"none\", \"$HOME/.gitconfig\"=\"read\", \"$HOME/.bun\"=\"read\", \":project_roots\"=\"write\"}"
-   EOF
    echo "$run"
    ```
 
-   `mktemp` makes a new directory that only you can write, so a second run on the same slug never reuses an old worktree, and nothing planted in `/tmp` can redirect the copies below. `$run/env` keeps `run`, `scope` and the codex profile `fs` (step 3) for later shells. On Claude Code each Bash call starts a new shell, so these variables are empty in the next call, and an empty `fs` breaks the codex `-c` value. Start every later call with `. <run>/env`, using the path that `echo` printed. For adversary `<n>`:
+   `mktemp` makes a new directory that only you can write, so a second run on the same slug never reuses an old worktree, and nothing planted in `/tmp` can redirect the copies below. `$run/env` keeps `run` and `scope` for later shells. On Claude Code each Bash call starts a new shell, so these variables are empty in the next call, and the codex seat's `--deny "$scope"` (step 3) needs `scope`. Start every later call with `. <run>/env`, using the path that `echo` printed. For adversary `<n>`:
 
    ```sh
    . <run>/env
@@ -79,18 +76,16 @@ Run arena Phase A (Frame) steps 3 and 4 and arena Phase B (Fan out), with the ch
    ```
 
    Compare these lists, not `git status`: status shows the index, and the clone's index differs from the scope's.
-3. Start the codex seat with the permissions profile `fs` from `$run/env`, which lets it write only inside its worktree, read nothing under `$HOME` or in the scope except the listed paths, and reach no network. Write its brief (step 5) to `$run/brief-<n>.md` first, with the Write tool on Claude Code, and pass it on stdin:
+3. Start the codex seat with arena's sandbox script, where `<arena-skill-dir>` is the installed arena skill's directory, beside this one. It lets the seat write only inside its worktree, read nothing under `$HOME` (but git's and bun's configuration) or in the scope, reach no network, and never ask to escalate. Write its brief (step 5) to `$run/brief-<n>.md` first, with the Write tool on Claude Code:
 
    ```sh
    . <run>/env
-   codex exec --skip-git-repo-check \
-     -c "permissions.interrogate.filesystem=$fs" \
-     -c 'default_permissions="interrogate"' \
-     -c 'approval_policy="never"' \
-     -C "$run/adversary-<n>" -o "$run/adversary-<n>.report.md" - < "$run/brief-<n>.md"
+   bun <arena-skill-dir>/scripts/codex-sandbox.ts exec --sandbox workspace-write --profile interrogate \
+     --deny "$scope" -C "$run/adversary-<n>" --prompt "$run/brief-<n>.md" \
+     -o "$run/adversary-<n>.report.md" --session "$run/adversary-<n>.session.txt"
    ```
 
-   The brief goes through a file because a brief inline in double quotes is expanded by the shell: its backticks run as commands and its `$` words are replaced, which can drop a clause without an error. Add a `"read"` entry to `fs` in `$run/env` for any other toolchain directory under `$HOME` that the scope's checks need. These `-c` overrides take precedence over the user's codex config for the sandbox, the network and approvals, which that config can loosen with extra writable roots, network access, or an approval that escalates a command out of the sandbox. They do not turn off the user's codex hooks or instructions, which still run. The session header must read `approval: never` and `sandbox: workspace-write [workdir]` with no network note; stop the seat if it reads otherwise. A repro that needs the network cannot run in this seat; say so in the report. The profile does not stop the seat from reading the other seats' clones and reports in `$run`: a `"$run"="none"` entry before `:project_roots` keeps writes in the worktree, but it also denies the metadata of `$run` itself, so `realpath` and a `cd` in `sh` fail on every path in the worktree. `-` makes the seat read its brief from stdin, so a background seat does not wait on a terminal, and `-o` writes its final report to a known file outside its worktree.
+   The brief goes through a file because a brief inline in double quotes is expanded by the shell: its backticks run as commands and its `$` words are replaced, which can drop a clause without an error. Add `--read <path>` for any other toolchain directory under `$HOME` that the scope's checks need, here and in the rerun under Verify. The script's settings take precedence over the user's codex config for the sandbox, the network and approvals, which that config can loosen with extra writable roots, network access, or an approval that escalates a command out of the sandbox. They do not turn off the user's codex hooks or instructions, which still run. The script stops the seat and exits non-zero when the session header does not read `approval: never` and `sandbox: workspace-write [workdir]` with no network note; treat that seat as lost. A repro that needs the network cannot run in this seat; say so in the report. The profile does not stop the seat from reading the other seats' clones and reports in `$run`: a `--deny "$run"` entry keeps writes in the worktree, but it also denies the metadata of `$run` itself, so `realpath` and a `cd` in `sh` fail on every path in the worktree. The script feeds the brief on stdin, so a background seat does not wait on a terminal, and `-o` writes its final report to a known file outside its worktree.
 4. Spawn each sub-agent seat as the substrate's general sub-agent (on Claude Code, the Agent tool's `general-purpose` type with the seat's `model`), and point it at its worktree path. A sub-agent seat has no sandbox: it is held to its worktree only by the brief and the substrate's permissions. On Claude Code its shell starts in your working directory and returns there, so the brief requires absolute paths.
 5. In place of the arena task and rationale, give each adversary the scope, the intent, its worktree path, and the brief below. Each adversary ends its report with its worktree path and the repro files it added, as paths relative to that worktree, or says it added none.
 
@@ -104,9 +99,8 @@ Then read the command and every repro file it runs, before you run anything. The
 
 ```sh
 . <run>/env
-codex sandbox -P interrogate -C "$run/adversary-<n>" \
-  -c "permissions.interrogate.filesystem=$fs" \
-  -- sh "$run/rerun-<n>-<k>.sh" < /dev/null
+bun <arena-skill-dir>/scripts/codex-sandbox.ts sandbox --sandbox workspace-write --profile interrogate \
+  --deny "$scope" -C "$run/adversary-<n>" -- sh "$run/rerun-<n>-<k>.sh"
 ```
 
 Without `codex`, run a command only when your reading shows it writes nothing outside its worktree and reads nothing secret, and say in the report that the reruns were not sandboxed. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
@@ -122,4 +116,4 @@ Leave the run directory in place and name its worktree paths in the report, sinc
 - Dropped: for each adversary, the count of dropped findings and why.
 - Worktrees: the path of each adversary's worktree.
 
-Source: ported from pstack `pstack/skills/interrogate/SKILL.md` at commit c742dd61706fbacc1b95f1a20b7b988cf096ce6c (MIT, © 2026 Lauren Tan). Changed: triggers added; the intent is restated inline instead of through an unported skill; adversaries come from the principal's roster or a two-family Soma default instead of the pstack models rule's `interrogate reviewers` line; copying uncommitted changes into each worktree is spelled out as a clone in a `mktemp` run directory, after a check of the untracked files; the codex seat runs under a permissions profile that denies reads under `$HOME` and in the scope, confines its writes to its worktree and turns off its network; each sub-agent seat is the substrate's general sub-agent rather than a host-specific agent type; the adversary hand-off is arena Phase B's rule for a directory the parent named, plus a report of the repro files; the verify step says who reruns, where, what is checked and read first, and reruns each finding inside the same profile; the `code-review` line, the Worktrees output and the cleanup rule are added. Arena phases are cited by letter and name.
+Source: ported from pstack `pstack/skills/interrogate/SKILL.md` at commit c742dd61706fbacc1b95f1a20b7b988cf096ce6c (MIT, © 2026 Lauren Tan). Changed: triggers added; the intent is restated inline instead of through an unported skill; adversaries come from the principal's roster or a two-family Soma default instead of the pstack models rule's `interrogate reviewers` line; copying uncommitted changes into each worktree is spelled out as a clone in a `mktemp` run directory, after a check of the untracked files; the codex seat runs under a permissions profile that denies reads under `$HOME` and in the scope, confines its writes to its worktree and turns off its network, launched and checked through arena's `scripts/codex-sandbox.ts`; each sub-agent seat is the substrate's general sub-agent rather than a host-specific agent type; the adversary hand-off is arena Phase B's rule for a directory the parent named, plus a report of the repro files; the verify step says who reruns, where, what is checked and read first, and reruns each finding inside the same profile; the `code-review` line, the Worktrees output and the cleanup rule are added. Arena phases are cited by letter and name.

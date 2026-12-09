@@ -28,6 +28,7 @@ capabilities:
     - host: api.openai.com
       reason: Send this run's trail and transcript to an authorized OpenAI reviewer.
   bash:
-    # The logger, transcript extraction and reviewer CLI use shell access.
+    # The logger, transcript extraction and reviewer CLI use shell access. A codex
+    # reviewer starts through arena's scripts/codex-sandbox.ts.
     allowed: true
   secrets: []

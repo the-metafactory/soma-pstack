@@ -69,19 +69,15 @@ Before handing back, ask a reviewer on a different model family from the one tha
 - Choices that look risky in hindsight: premature decisions, scope creep or symptom fixes.
 - Gaps the principal could miss on a casual skim.
 
-When the reviewer is `codex`, it reads only the work directory. Copy this run's transcript and the evidence files the log points at into the work directory first, since session stores live under `$HOME`. Write the request to a file, with the Write tool on Claude Code, and give it to codex on stdin, in bash or zsh:
+When the reviewer is `codex`, it reads only the work directory. Copy this run's transcript and the evidence files the log points at into the work directory first, since session stores live under `$HOME`. Write the request to a file, with the Write tool on Claude Code, and start codex with the arena skill's sandbox script, where `<arena-skill-dir>` is the installed arena skill's directory, beside this one:
 
 ```sh
-fs="{\":root\"=\"read\", \"$HOME\"=\"none\", \"<work-dir>\"=\"read\"}"
-codex exec --skip-git-repo-check \
-  -c "permissions.review.filesystem=$fs" \
-  -c 'default_permissions="review"' \
-  -c 'approval_policy="never"' \
-  -C <work-dir> -o <work-dir>/review.md \
-  - < <work-dir>/review-prompt.md > <work-dir>/review-session.txt 2>&1
+bun <arena-skill-dir>/scripts/codex-sandbox.ts exec --sandbox read-only --profile review \
+  --read <work-dir> -C <work-dir> --prompt <work-dir>/review-prompt.md \
+  -o <work-dir>/review.md --session <work-dir>/review-session.txt
 ```
 
-The profile lets the reviewer read nothing under `$HOME` except the work directory, write nothing, and reach no network; `approval_policy="never"` keeps it from asking to escalate. These `-c` overrides take precedence over the user's codex config for the sandbox, the network and approvals. `-` makes codex read its prompt from stdin, and the redirect closes stdin when the file ends. With the prompt as an argument, codex also reads any stdin it inherits: an agent's shell keeps stdin open, so codex prints `Reading additional input from stdin...` and waits without end. `-o` writes the final message to a known file; codex itself writes it, outside the sandbox. The session header in `review-session.txt` names the model and must read `approval: never` and `sandbox: read-only`. If it reads otherwise, discard the review and report it as incomplete in Attention. Keep the header with the review.
+The reviewer reads nothing under `$HOME` except the work directory, writes nothing, reaches no network and never asks to escalate. Codex itself writes `review.md`, outside the sandbox. Launch codex only through the script: with the prompt as an argument, codex also reads any stdin it inherits, and an agent's shell keeps stdin open, so codex prints `Reading additional input from stdin...` and waits without end. The script stops the reviewer and exits non-zero when the session header does not read `approval: never` and `sandbox: read-only`; then discard the review and report it as incomplete in Attention. The header in `review-session.txt` names the model; keep it with the review.
 
 Use only authorized session paths and reviewer services; pass only this run's relevant material and redact secrets before the hand-off. Remote review must use a host declared in [arc-manifest.yaml](arc-manifest.yaml), currently `api.anthropic.com` or `api.openai.com`, through an already authenticated tool or CLI. A proxy, another provider or a custom endpoint needs a matching declaration before use. These capabilities disclose access; they do not grant authorization or permission to read credential files.
 
