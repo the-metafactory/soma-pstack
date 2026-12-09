@@ -9,6 +9,13 @@ const index = readFileSync(resolve(member, "SKILL.md"), "utf8");
 const cards = readdirSync(resolve(member, "references")).filter(name => name.endsWith(".md")).sort();
 const readCard = (card: string) => readFileSync(resolve(member, "references", card), "utf8");
 const stepsOf = (text: string) => text.split("\n").filter(line => /^\d+\. /.test(line));
+const sectionOf = (text: string, heading: string) => {
+  const parts = text.split(/^## /m);
+  const found = parts.find(part => part.startsWith(`${heading}\n`));
+  return found === undefined ? "" : found.slice(heading.length + 1);
+};
+const guardsOf = (card: string) => sectionOf(readCard(card), "Guards");
+const routeOf = (card: string) => sectionOf(readCard(card), "Known route");
 
 // Soma's working method projects this table verbatim and rewrites each
 // `references/` pointer to an absolute path, so its header and row shape are a
@@ -32,21 +39,140 @@ test("the cards Soma's classifier hints at exist", () => {
 });
 
 // Moved from Soma's bundled-skill-references test (soma#922): cards are short by
-// contract, cheap enough to load per run.
-test("every card keeps its shape", () => {
+// contract, cheap enough to load per run. A card is a contract card (soma#1201):
+// the five headings in this order, an optional Known route for the remaining
+// method, and no Steps section.
+const CARD_HEADINGS = ["You own", "Criteria", "Anti", "Guards", "Known route", "Principles", "Reply"];
+const REQUIRED_HEADINGS = ["You own", "Criteria", "Anti", "Guards", "Reply"];
+test("every card is a contract card", () => {
   const misshapen: string[] = [];
   for (const card of cards) {
-    const body = readCard(card).trimEnd().split("\n");
-    const has = (prefix: string) => body.some(line => line.startsWith(prefix));
-    const steps = stepsOf(body.join("\n")).length;
-    if (body.length > 39) misshapen.push(`${card}: ${body.length} lines`);
-    if (steps < 6 || steps > 10) misshapen.push(`${card}: ${steps} numbered steps`);
-    for (const prefix of ["**Task shape:**", "**You own:**", "## Steps", "## Criteria", "## Principles"]) {
-      if (!has(prefix)) misshapen.push(`${card}: no ${prefix}`);
-    }
-    if (!body.at(-1)?.startsWith("**Reply:**")) misshapen.push(`${card}: does not end with a Reply line`);
+    const text = readCard(card);
+    const body = text.trimEnd().split("\n");
+    const headings = body.filter(line => line.startsWith("## ")).map(line => line.slice(3));
+    if (body.length > 50) misshapen.push(`${card}: ${body.length} lines`);
+    if (!body.some(line => line.startsWith("**Task shape:**"))) misshapen.push(`${card}: no **Task shape:**`);
+    for (const heading of REQUIRED_HEADINGS) if (!headings.includes(heading)) misshapen.push(`${card}: no ## ${heading}`);
+    for (const heading of headings) if (!CARD_HEADINGS.includes(heading)) misshapen.push(`${card}: unexpected ## ${heading}`);
+    const order = headings.map(heading => CARD_HEADINGS.indexOf(heading));
+    if (order.some((rank, index) => index > 0 && rank <= order[index - 1]!)) misshapen.push(`${card}: headings out of order`);
+    if (headings.at(-1) !== "Reply") misshapen.push(`${card}: does not end with Reply`);
+    if (stepsOf(text).length > 0 && routeOf(card) === "") misshapen.push(`${card}: numbered steps outside a Known route`);
+    if (stepsOf(sectionOf(text, "Guards")).length > 0) misshapen.push(`${card}: numbered steps under Guards`);
+    if (sectionOf(text, "Guards").split("\n").filter(line => line.startsWith("- ")).length === 0) misshapen.push(`${card}: no guard`);
   }
   expect(misshapen).toEqual([]);
+});
+
+// Each card's guards as they stood in its Steps before the move to contract cards
+// (soma#1201). A guard reworded or dropped here fails; changing one is a decision,
+// made in this table, not a side effect of an edit.
+const GUARDS: Record<string, string[]> = {
+  "authoring-a-skill.md": ["every referenced file exists, links resolve", "read the projected copy once"],
+  "autonomous-run.md": [
+    "State the exit condition as a checkable predicate before the first iteration.",
+    "Append one row per fork, revert or verified unit to the run's decision trail",
+    "Discard changes that did not help.",
+    "Put each side fix in its own PR.",
+    "Stop for the principal only on an irreversible action, a real preference call, or a dead end.",
+    "Never relax the predicate to declare victory.",
+  ],
+  "bug-fix.md": [
+    "Reproduce the failure on the surface the report names, before any edit",
+    "Rerun the original reproduction on the same surface",
+    "Wrong surface or \"inconclusive\" is not a pass.",
+    "commit the failing reproduction as one before the fix",
+    "Revert anything a refuted hypothesis motivated.",
+    "Run the suites the change can reach",
+  ],
+  "cleanup.md": [
+    "never by hand",
+    "A live session wins over `safe`.",
+    "Remove nothing before approval.",
+    "Use `--force` only for ignored build output. Branches survive; delete one only when asked.",
+    "skip any the principal keeps",
+  ],
+  "eval.md": [
+    "freeze the variants, the tasks, the grading checks, the exclusion rule and the promote threshold",
+    "Hold the checks and the rubric back from candidates.",
+    "does not say other candidates exist",
+    "`eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate` or `arena`",
+    "count an order flip as a tie",
+    "not from its own report",
+    "intention-to-treat totals",
+    "Read every output yourself and compare to the judge.",
+  ],
+  "feature.md": ["Write the criteria before the code", "Verify on the surface the user will touch, not only through unit tests."],
+  "forensics.md": [
+    "If a capture exists, treat it as fixed data and do not rerun it.",
+    "label the finding as the strongest hypothesis the artifact supports",
+    "A frame with no source mapping is not yet a diagnosis.",
+    "route the fix to the Bug fix or Perf issue card",
+  ],
+  "hillclimb.md": [
+    "vet it with `benchmark-checklist`, then freeze it",
+    "Record the baseline and a green run of the regression gate before any change.",
+    "the metric moves past noise and the gate stays green; otherwise revert it in full",
+    "Correctness and simplicity outrank the number.",
+    "Never relax the predicate.",
+  ],
+  "investigation.md": ["Change no file, branch or tracker.", "Separate what you read from what you infer; mark inference as such."],
+  "opening-a-pr.md": [
+    "Never commit to trunk, and never sweep unrelated changes into the branch.",
+    "the `no-comments` pass",
+    "Push only under the principal's approval or a grant that covers this work.",
+    "Open the PR ready, not as a draft",
+    "Opening a PR does not start a review loop.",
+  ],
+  "pause-safely.md": [
+    "Take no irreversible action to pause: no new push, PR or deploy.",
+    "Start nothing new.",
+    "Cancel any delegated work still running, or record where it will land.",
+    "`wip:` commit",
+  ],
+  "perf-issue.md": [
+    "vet it with `benchmark-checklist`",
+    "from a profile or trace, not from the source",
+    "Keep a change only when the metric moves past noise and the suites stay green; revert the rest.",
+    "Measure again with the same harness",
+  ],
+  "planning.md": ["Tests alone don't count.", "Hand back and stop. Execution starts only on the principal's go."],
+  "prototype.md": ["outside production source", "Drive each variant through `verify-<project>`", "The principal picks."],
+  "refactor.md": [
+    "Type check and lint are not a pin.",
+    "the pin green",
+    "migrate every caller and delete the old interface in the same change. No compatibility shims.",
+    "Prove behavior is unchanged on the real artifact",
+    "otherwise revert it",
+  ],
+  "session-pickup.md": ["A prior self-report is not proof."],
+  "shipping.md": [
+    "Without one, stop at merge-ready and report.",
+    "`changes-requested` blocks the merge",
+    "Your own review is not a verdict.",
+    "`git patch-id`",
+    "Green CI alone is not a verdict.",
+    "touches security, auth, secrets, data deletion or a migration",
+    "A queued or auto-merge request is not a merge.",
+    "stop at the first PR without a passing verdict",
+    "Change nothing else in the stack while it lands.",
+  ],
+};
+
+test("every card's guards from before the move are still under its Guards", () => {
+  expect(Object.keys(GUARDS).sort()).toEqual(cards);
+  const lost = cards.flatMap(card => GUARDS[card]!.filter(guard => !guardsOf(card).includes(guard)).map(guard => `${card}: ${guard}`));
+  expect(lost).toEqual([]);
+});
+
+test("the bug-fix card guards reproduction on the named surface before the fix", () => {
+  expect(guardsOf("bug-fix.md")).toMatch(/Reproduce the failure on the surface the report names, before any edit/);
+});
+
+test("the index no longer asks for card steps to be copied verbatim", () => {
+  expect(index).not.toMatch(/verbatim/i);
+  expect(index).not.toMatch(/skip: </);
+  expect(index).toMatch(/\*\*Guards\*\* bind on every run/);
 });
 
 test("an index row that names a card's task shape repeats it exactly", () => {
@@ -57,7 +183,7 @@ test("an index row that names a card's task shape repeats it exactly", () => {
 });
 
 test("the investigation card routes how and why questions through Soma's trace capabilities", () => {
-  expect(stepsOf(readCard("investigation.md"))[2]).toContain(
+  expect(routeOf("investigation.md")).toContain(
     "For a how question, trace it through the registry's `TraceMechanics`; for a why question, through `TraceIntent`.",
   );
 });
@@ -111,13 +237,13 @@ test("every relative link in a card resolves", () => {
 });
 
 test("the feature card routes several valid shapes to arena and a contested design to interrogate", () => {
-  const steps = stepsOf(readCard("feature.md"));
+  const steps = stepsOf(routeOf("feature.md"));
   expect(steps.some(step => /several valid shapes[^\n]*`\/arena`/.test(step))).toBe(true);
   expect(steps.some(step => /design is contested[^\n]*`\/interrogate`/.test(step))).toBe(true);
 });
 
 test("the eval card picks candidate and judge models by arena's phases, and those phases exist", () => {
-  const steps = stepsOf(readCard("eval.md")).join("\n");
+  const steps = routeOf("eval.md");
   expect(steps).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase A \(Frame\) step 3/);
   expect(steps).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase C \(Cross-judge\)/);
   const arena = readFileSync(join(pack, "arena", "SKILL.md"), "utf8");
@@ -134,7 +260,7 @@ test("large refactors and work no card fits are offered to the principal as figu
 });
 
 test("an autonomous run takes side work only for the goal, in its own PR, and keeps a heartbeat", () => {
-  const steps = stepsOf(readCard("autonomous-run.md")).join("\n");
+  const steps = readCard("autonomous-run.md");
   expect(steps).toMatch(/only when it serves the goal/);
   expect(steps).toMatch(/side fix in its own PR/);
   expect(steps).toMatch(/return to the predicate check after each side fix/i);
@@ -142,11 +268,11 @@ test("an autonomous run takes side work only for the goal, in its own PR, and ke
 });
 
 test("the playbooks member pins the upstream commit its cards were synced to", () => {
-  expect(readFileSync(resolve(member, "arc-manifest.yaml"), "utf8")).toContain("commit: c742dd61706fbacc1b95f1a20b7b988cf096ce6c");
+  expect(readFileSync(resolve(member, "arc-manifest.yaml"), "utf8")).toContain("commit: aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb");
 });
 
 test("the eval card carries upstream's blinding rules", () => {
-  const steps = stepsOf(readCard("eval.md")).join("\n");
+  const steps = readCard("eval.md");
   expect(steps).toMatch(/never for a list of the skills, principles or files it applied/);
   expect(steps).toMatch(/does not say other candidates exist/);
   for (const word of ["eval", "test", "judge", "experiment", "rubric", "score", "compare", "benchmark", "candidate", "arena"]) {
@@ -155,15 +281,10 @@ test("the eval card carries upstream's blinding rules", () => {
   expect(steps).toMatch(/from the files it opened and the shape of its code/);
 });
 
-test("the playbooks manifest records that the eval card is ahead of the member pin", () => {
-  expect(readFileSync(resolve(member, "arc-manifest.yaml"), "utf8"))
-    .toMatch(/references\/eval\.md is synced to aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb, ahead\n# of this pin/);
-});
-
 test("the eval card carries the controls upstream added at aa9d1df", () => {
   const card = readCard("eval.md");
-  const steps = stepsOf(card).join("\n");
-  expect(steps).toMatch(/preregister[^\n]*exclusion rule and the promote threshold/);
+  const steps = card;
+  expect(steps).toMatch(/preregister[^\n]*exclusion rule and the promote threshold/i);
   expect(steps).toMatch(/unmodified control arm on identical \`\(task, model\)\` cells/);
   expect(steps).toMatch(/negative-control task/);
   expect(steps).toMatch(/swap the A\/B order across two passes and count an order flip as a tie/);
@@ -174,18 +295,18 @@ test("the eval card carries the controls upstream added at aa9d1df", () => {
 });
 
 test("the bug-fix card seeds hypotheses with how and why and commits the failing repro first", () => {
-  const steps = stepsOf(readCard("bug-fix.md")).join("\n");
+  const steps = readCard("bug-fix.md");
   expect(steps).toMatch(/seeded with `how` over the affected subsystem and `why` for its regression history/);
   expect(steps).toMatch(/failing reproduction[^\n]*before the fix/);
 });
 
 test("the refactor card commits the subtraction, then the reshape, then follow-on cleanup", () => {
-  expect(stepsOf(readCard("refactor.md")).join("\n")).toMatch(/the subtraction first, then the reshape, then any follow-on cleanup/);
+  expect(routeOf("refactor.md")).toMatch(/the subtraction first, then the reshape, then any follow-on cleanup/);
 });
 
 test("session pickup parses a long transcript in a subagent and picks one of four verdicts", () => {
   const card = readCard("session-pickup.md");
-  const steps = stepsOf(card).join("\n");
+  const steps = routeOf("session-pickup.md");
   expect(steps).toMatch(/long transcript in a subagent/);
   expect(steps).toMatch(/continue the execution, ship a finished recommendation, ratify or override a prior conclusion, or postmortem a failed run/);
   expect(card).toContain("`the-algorithm/references/principles/guard-the-context-window.md`");

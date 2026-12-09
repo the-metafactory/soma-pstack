@@ -1,12 +1,12 @@
 ---
 name: playbooks
-description: "Playbook cards: one numbered step list per task shape (bug fix, investigation, feature, prototype, planning, refactor, session pickup, pause, autonomous run, skill authoring, eval, opening a PR, shipping, perf issue, hillclimb, forensics, cleanup). Soma projects this index into every substrate's always-loaded working method, so pick a card from there."
+description: "Playbook cards: one contract card per task shape (bug fix, investigation, feature, prototype, planning, refactor, session pickup, pause, autonomous run, skill authoring, eval, opening a PR, shipping, perf issue, hillclimb, forensics, cleanup). Soma projects this index into every substrate's always-loaded working method, so pick a card from there."
 disable-model-invocation: true
 ---
 
 # Playbooks
 
-A playbook card is the step list for one task shape. Cards apply in every mode: `soma install` projects this index into each substrate's always-loaded rules, so a NATIVE turn routes to a card too. Route in this order:
+A playbook card is the contract for one task shape: what you own, the criteria, the anti-criteria, the guards and the reply. Cards apply in every mode: `soma install` projects this index into each substrate's always-loaded rules, so a NATIVE turn routes to a card too. Route in this order:
 
 1. In an Algorithm run, mode and effort tier first, from the classifier (`algorithm classify`; `the-algorithm/references/mode-detection.md` for overrides).
 2. Then the card whose task shape matches, from the table below. One card per run; when a task changes shape mid-run (an investigation that turns into a fix), switch cards and record the switch as a decision.
@@ -34,9 +34,10 @@ A playbook card is the step list for one task shape. Cards apply in every mode: 
 
 Using a card:
 
-- Copy its steps, verbatim and numbered, as the first items of your substrate's todo list. A step you choose not to do stays in the list as `skip: <reason>`; never drop one silently.
-- In an Algorithm run, its **Criteria** are templates: rewrite each for the task and pass them to `algorithm new --criterion "C1:…"`.
+- Its **Guards** bind on every run. A guard you cannot meet is reported, never skipped silently.
+- Its **Known route**, when it has one, is a route that has worked before. Follow it, shorten it or take another way; the criteria and guards decide whether the work is done.
+- In an Algorithm run, its **Criteria** and **Anti** are templates: rewrite each for the task and pass them to `algorithm new --criterion "C1:…"` and `--anti-criterion`.
 - Its **Principles** are the ones that most often decide that shape. They live in the-algorithm skill, so a card names each as `the-algorithm/references/principles/<name>.md`, relative to the Soma skills directory; the full vocabulary is `the-algorithm/references/principles.md`.
-- Its **Reply** line lists what the final message must contain.
+- Its **Reply** lists what the final message must contain.
 
 Adapted in part from pstack (MIT, © 2026 Lauren Tan); notice in the pack's `NOTICE.md`.
