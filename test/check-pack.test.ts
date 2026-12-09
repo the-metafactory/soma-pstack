@@ -246,7 +246,7 @@ for (const field of ["tool", "command", "text"]) {
   for (const invalid of [null, "", "  ", 42, [], {}]) {
     test(`nudge.${field} rejects ${JSON.stringify(invalid)}`, () => {
       const root = library([{ path: memberPath }]);
-      const rule = { tool: "^Bash$", command: "^hyperfine(?:\\s|$)", text: "Read {path}.", [field]: invalid };
+      const rule = { tool: "^Bash$", command: "^hyperfine(?:\\s|$)", text: "Check the number against {path}.", [field]: invalid };
       member(root, memberManifest(), skillText({ name: "benchmark-checklist", description: "Fixture.", nudge: [rule] }));
       expectMemberFailure(root, `nudge[0].${field}`);
     });
@@ -256,7 +256,7 @@ for (const field of ["tool", "command", "text"]) {
 for (const field of ["tool", "text"]) {
   test(`nudge.${field} is required`, () => {
     const root = library([{ path: memberPath }]);
-    const rule: Record<string, unknown> = { tool: "Bash", text: "Read {path}." };
+    const rule: Record<string, unknown> = { tool: "Bash", text: "Check the number against {path}." };
     delete rule[field];
     member(root, memberManifest(), skillText({ name: "benchmark-checklist", description: "Fixture.", nudge: [rule] }));
     expectMemberFailure(root, `nudge[0].${field}`);
@@ -266,7 +266,7 @@ for (const field of ["tool", "text"]) {
 for (const field of ["tool", "command"]) {
   test(`nudge.${field} must compile as a regular expression, including in later rules`, () => {
     const root = library([{ path: memberPath }]);
-    const valid = { tool: "^Bash$", command: "^hyperfine", text: "Read {path}." };
+    const valid = { tool: "^Bash$", command: "^hyperfine", text: "Check the number against {path}." };
     member(root, memberManifest(), skillText({
       name: "benchmark-checklist", description: "Fixture.", nudge: [valid, { ...valid, [field]: "[" }],
     }));
@@ -274,8 +274,16 @@ for (const field of ["tool", "command"]) {
   });
 }
 
-for (const nudge of [[], [{ tool: "Read", text: "Read {path}." }], [
-  { tool: "^Bash$", command: "^hyperfine(?:\\s|$)", text: "Read {path}.", future: true },
+for (const text of ["Read {path}.", "You ran a benchmark. Read {path} and run its checklist.", "Open {path} first.", "see {path}"]) {
+  test(`nudge.text must not order a file read (${JSON.stringify(text)})`, () => {
+    const root = library([{ path: memberPath }]);
+    member(root, memberManifest(), skillText({ name: "benchmark-checklist", description: "Fixture.", nudge: [{ tool: "^Bash$", text }] }));
+    expectMemberFailure(root, "nudge[0].text must state what the next action must satisfy");
+  });
+}
+
+for (const nudge of [[], [{ tool: "Read", text: "Check the number against {path}." }], [
+  { tool: "^Bash$", command: "^hyperfine(?:\\s|$)", text: "Check the number against {path}.", future: true },
   { tool: "Read|Write", text: "Inspect {path}." },
 ]]) {
   test(`valid nudge list passes without requiring route (${JSON.stringify(nudge)})`, () => {

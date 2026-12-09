@@ -21,6 +21,8 @@ test("benchmark nudge matches its documented bare executables and points at its 
   expect(new RegExp(rule.tool).test("Bash")).toBe(true);
   expect(new RegExp(rule.tool).test("Read")).toBe(false);
   expect(rule.text).toContain("{path}");
+  expect(rule.text).not.toMatch(/\bread\s+\{path\}/i);
+  expect(rule.text).toMatch(/^Before you report or act on this benchmark number, it must /);
   for (const command of ["hyperfine x", "bench", "benchmark --json", "benchmarks x"]) {
     expect(new RegExp(rule.command).test(command), command).toBe(true);
   }
