@@ -48,7 +48,7 @@ These cards were written on 2026-10-27 after the first review, adapted to Soma.
 
 ## Eval card synced to `aa9d1df`
 
-On 2026-12-09 `eval.md` was synced to upstream commit `aa9d1df` (cursor/plugins#1422), which added controls to the Eval playbook. The `playbooks` member's pin stays at `c742dd6`: 18 other cards changed upstream between the two commits, and their re-port is soma#1215 (S18). Until then this card is ahead of the member's pin.
+On 2026-12-09 `eval.md` was synced to upstream commit `aa9d1df` (cursor/plugins#1422), which added controls to the Eval playbook. The other cards followed in soma#1201 (below), and the member's pin moved to `aa9d1df`.
 
 | Upstream control at `aa9d1df` | Card here |
 | --- | --- |
@@ -67,6 +67,20 @@ On 2026-12-09 `eval.md` was synced to upstream commit `aa9d1df` (cursor/plugins#
 | Blinded baseline-versus-variant pairs for prose or judgment | Step 7 and the Reply line |
 
 Omitted: the line that runs dispatch-only agents on `claude-opus-5-5-medium-fast`, and "per the Subagents section". Soma keeps model routing out of card prose (soma#1194 decision D1: model-specific text lives in route notes that name their model), and the pack has no Subagents section. The `agent-transcripts/` path and the warning against globbing `~/.cursor/projects/*/` are Cursor paths; the card keeps the rule as "from its transcript or trail".
+
+## Contract cards (soma#1201)
+
+On 2026-12-09 the cards were re-ported to upstream `aa9d1df`, which matches upstream HEAD (`cdc384e`) for the playbooks directory, and then rewritten as contract cards. Upstream's changes since `c742dd6`, card by card:
+
+| Upstream change | Card here |
+| --- | --- |
+| `multi-phase-plan.md` cut to five steps; adds the perf box (metric, trunk baseline, failing number) and review before merge for a PR that changes an interaction | `planning.md` Guards |
+| `opening-a-pr.md` cut to three paragraphs | `opening-a-pr.md`: the format moved to criterion C4, the method to the Known route |
+| Default models and the fast-or-standard speed choice changed in bug fix, feature, refactoring, perf issue, hillclimb, autonomous run, forensics, session pickup and cleanup | Nothing: the cards never carried model routing |
+| `how` replaced by "trace the subsystem" in bug fix, feature, investigation, refactoring, perf issue and hillclimb | Nothing: the pack ships `how`, and the investigation card already routes through `TraceMechanics` |
+| `babysit.md`, `orchestrate.md`, `autopilot-*.md`, `shipping.md` watcher wording | Nothing: not ported, or Cursor-only |
+
+A contract card states **You own**, **Criteria**, **Anti**, **Guards** and **Reply**. A step that was a guard (an evidence, permission, review or safety boundary, such as reproducing on the named surface before the fix or pushing only under approval) moved under Guards, and the remaining steps sit under an optional **Known route** the agent may follow, shorten or replace. `test/playbooks.test.ts` holds each card's guards from before the move, so a guard lost in a later edit fails the suite. The shipping card keeps its merge preconditions as Guards until soma#1210 (S13) decides where the merge gate lives.
 
 ## `no-prose`
 
