@@ -29,6 +29,7 @@ What lands. Only a head that Sage reviewed, with green checks, merges, and only 
 
 1. Land the lowest unmerged PR (`gh pr merge <pr> --squash`).
 2. Retarget the next PR to trunk, move its patch onto the merge result and push with `--force-with-lease`. The patch-id guard decides whether its verdict survives; wait for its CI.
+
 ## Principles
 
 `the-algorithm/references/principles/verify-before-claiming.md`, `the-algorithm/references/principles/weigh-review-findings-on-merit.md`, `the-algorithm/references/principles/ask-before-irreversible.md`.
