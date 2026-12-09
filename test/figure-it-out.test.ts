@@ -92,7 +92,7 @@ test("a tier mismatch is recorded and left to the principal, never escalated in 
   const composition = section("Inside an Algorithm run");
   expect(composition).not.toMatch(/escalate the tier/i);
   expect(composition).toMatch(/record the mismatch with `algorithm decision`/);
-  expect(composition).toContain("the-algorithm/references/mode-detection.md");
+  expect(composition).toContain("the-algorithm/references/algorithm.md");
   expect(composition).toMatch(/Only when the classifier chose the tier[^\n]*leave that call to the principal/);
 });
 

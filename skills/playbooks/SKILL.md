@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 A playbook card is the contract for one task shape: what you own, the criteria, the anti-criteria, the guards and the reply. Cards apply in every mode: `soma install` projects this index into each substrate's always-loaded rules, so a NATIVE turn routes to a card too. Route in this order:
 
-1. In an Algorithm run, mode and effort tier first, from the classifier (`algorithm classify`; `the-algorithm/references/mode-detection.md` for overrides).
+1. In an Algorithm run, mode and effort tier first, from the classifier (`algorithm classify`; the Effort tier section of `the-algorithm/references/algorithm.md` for overrides).
 2. Then the card whose task shape matches, from the table below. One card per run; when a task changes shape mid-run (an investigation that turns into a fix), switch cards and record the switch as a decision.
 3. No card matches: run without one and record that in the run's decisions. For multi-phase work, offer the principal `/figure-it-out`, which designs a playbook for the task. A shape that keeps recurring without a card is a candidate for a new one.
 
