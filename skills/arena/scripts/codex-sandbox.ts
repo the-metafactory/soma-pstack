@@ -169,6 +169,7 @@ function readHeader(output: string, mode: Mode, finished: boolean): Header {
 async function exec(options: Options, home: string): Promise<number> {
   const session = options.session!;
   const sink = Bun.file(session).writer();
+  let closed = false;
   const child = Bun.spawn(["codex", ...execArgs(options, home)], {
     stdin: Bun.file(options.prompt!),
     stdout: "pipe",
@@ -185,6 +186,7 @@ async function exec(options: Options, home: string): Promise<number> {
   const pump = async (stream: ReadableStream<Uint8Array>) => {
     const decoder = new TextDecoder();
     for await (const chunk of stream) {
+      if (closed) break;
       sink.write(chunk);
       if (header.state === "pending") {
         seen += decoder.decode(chunk, { stream: true });
@@ -199,6 +201,7 @@ async function exec(options: Options, home: string): Promise<number> {
   const drained = (header as Header).state;
   if (drained === "pending" || drained === "ok") await Promise.race([pumps, Bun.sleep(2000)]);
   settle(true);
+  closed = true;
   await sink.end();
   const verdict = header as Header;
   if (verdict.state === "missing") fail(`codex printed no session header with approval and sandbox lines, so treat this seat as not run (output in ${session})`, 4);
