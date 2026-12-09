@@ -29,5 +29,6 @@ capabilities:
       reason: Run a codex runner or the cross-family judge through an authenticated CLI.
   bash:
     # git worktree add for candidates, model CLIs for runners and the judge, and Phase F checks.
+    # scripts/codex-sandbox.ts launches every codex seat, also for interrogate and show-me-your-work.
     allowed: true
   secrets: []

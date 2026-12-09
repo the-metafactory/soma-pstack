@@ -53,20 +53,21 @@ test("arena's default roster spans two families with a codex seat, and the princ
   expect(runners).toMatch(/never write a candidate yourself/i);
 });
 
-test("the codex runner is confined and reads its prompt from a file on stdin", () => {
+// What the profile allows and the header check are tested on the script itself, in test/codex-sandbox.test.ts.
+test("the codex runner starts through the sandbox script, writable only in its directory and blind to the rubric", () => {
   const fanOut = phase("B");
-  const command = /```sh\n([\s\S]*?)```/.exec(fanOut)![1]!;
-  expect(command).toContain("codex exec");
-  expect(command).toContain("- < /tmp/arena-<slug>-codex/prompt-<n>.md");
+  const command = /```sh\n([\s\S]*?)```/.exec(fanOut)![1]!.replace(/\\\n\s*/g, " ");
+  expect(existsSync(join(member, "scripts", "codex-sandbox.ts"))).toBe(true);
+  expect(fanOut).toContain("[scripts/codex-sandbox.ts](scripts/codex-sandbox.ts)");
+  expect(command).toContain("bun <arena-skill-dir>/scripts/codex-sandbox.ts exec --sandbox workspace-write --profile arena");
+  expect(command).toContain("--deny /tmp/arena-<slug>/rubric.md");
   expect(command).toContain("-C /tmp/arena-<slug>/candidate-<n>");
+  expect(command).toContain("--prompt /tmp/arena-<slug>-codex/prompt-<n>.md");
   expect(command).toContain("-o /tmp/arena-<slug>-codex/report-<n>.md");
-  expect(command).toContain(`'approval_policy="never"'`);
-  expect(command).toContain(`\\"$HOME\\"=\\"none\\"`);
-  expect(command).toContain(`\\"/tmp/arena-<slug>/rubric.md\\"=\\"none\\"`);
-  expect(command).toContain(`\\":project_roots\\"=\\"write\\"`);
-  expect(command).not.toMatch(/network|danger|--full-auto/);
-  expect(fanOut).toMatch(/never leave it open/);
+  expect(command).toContain("--session /tmp/arena-<slug>-codex/session-<n>.txt");
+  expect(command).not.toMatch(/network|danger|--full-auto|--read/);
   expect(fanOut).toMatch(/`approval: never` and `sandbox: workspace-write \[workdir\]`/);
+  expect(fanOut).toMatch(/Never pass the prompt inline/);
   expect(phase("A")).toMatch(/never a linked worktree/);
 });
 
@@ -76,18 +77,17 @@ test("worktree candidates hand back a commit and the judge reads one labeled tre
   expect(fanOut).toMatch(/worktree path, branch and commit/);
   expect(fanOut).toMatch(/git archive <sha>/);
   expect(fanOut).toContain("/tmp/arena-<slug>/candidate-<n>/");
-  expect(phase("C")).toMatch(/codex exec --sandbox read-only\b[^`]*-C \/tmp\/arena-<slug>/);
+  expect(phase("C")).toMatch(/codex-sandbox\.ts exec --sandbox read-only -C \/tmp\/arena-<slug> /);
 });
 
 test("arena's judge is never the parent's family and is skipped rather than faked", () => {
   const judge = phase("C");
   expect(judge).toMatch(/judge is never from the parent's family/);
-  const command = /`(codex exec --sandbox read-only[^`]*)`/.exec(judge)![1]!;
-  expect(command).toContain("--skip-git-repo-check");
+  const command = /`(bun <arena-skill-dir>\/scripts\/codex-sandbox\.ts exec --sandbox read-only[^`]*)`/.exec(judge)![1]!;
   expect(command).toContain("-C /tmp/arena-<slug> ");
   expect(command).toContain("-o /tmp/arena-<slug>-codex/judge-verdict.md");
-  expect(command).toContain(`'approval_policy="never"'`);
-  expect(command).toContain("- < /tmp/arena-<slug>-codex/judge-prompt.md");
+  expect(command).toContain("--prompt /tmp/arena-<slug>-codex/judge-prompt.md");
+  expect(command).toContain("--session /tmp/arena-<slug>-codex/judge-session.txt");
   expect(judge).toMatch(/`approval: never` and `sandbox: read-only`/);
   expect(judge).toMatch(/skip the judge/);
   expect(judge).toMatch(/never label a judge from the parent's family as cross-family/i);

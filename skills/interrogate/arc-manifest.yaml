@@ -32,5 +32,6 @@ capabilities:
       reason: Run the codex adversary through an authenticated CLI.
   bash:
     # git clone and apply for each adversary, model CLIs, and sandboxed reruns of each finding.
+    # The codex seat and the reruns go through arena's scripts/codex-sandbox.ts.
     allowed: true
   secrets: []

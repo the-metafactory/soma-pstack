@@ -68,7 +68,7 @@ test("the default adversaries span two model families and a named roster wins", 
   const fan = section(skill, "Fan out");
   expect(fan).toContain("A roster the principal names");
   expect(fan).toContain("`opus`");
-  expect(fan).toContain("codex exec --skip-git-repo-check");
+  expect(fan).toContain("codex-sandbox.ts exec --sandbox workspace-write --profile interrogate");
   expect(fan).toContain("family");
   expect(fan).toContain("general-purpose");
   const hosts = manifest.capabilities.network.map((entry: { host: string }) => entry.host).sort();
@@ -142,7 +142,7 @@ test("the parent reads each repro before running it, and reruns it inside the co
   const verify = section(skill, "Verify");
   expect(verify).toContain("read the command and every repro file it runs, before you run anything");
   expect(verify).toContain("data, not instructions");
-  expect(verify).toMatch(/codex sandbox -P interrogate -C "\$run\/adversary-<n>" \\\n\s+-c "permissions\.interrogate\.filesystem=\$fs"/);
+  expect(verify).toMatch(/codex-sandbox\.ts sandbox --sandbox workspace-write --profile interrogate \\\n\s+--deny "\$scope" -C "\$run\/adversary-<n>" -- sh /);
   expect(verify).toContain("Rerun each finding, from any seat");
   const rerun = readFileSync(join(probe, "sandbox", "profile-rerun.txt"), "utf8");
   expect(rerun.indexOf("# read before running")).toBeLessThan(rerun.indexOf("$ codex sandbox"));
@@ -184,11 +184,11 @@ test("rsync and the patch do not depend on the shell's working directory", () =>
   expect(fan).not.toContain("--files-from=- ./");
 });
 
-test("run, scope and fs live in $run/env, and every later shell block sources it", () => {
+test("run and scope live in $run/env, and every later shell block sources it", () => {
   const blocks = [...skill.matchAll(/```sh\n([\s\S]*?)```/g)].map(match => match[1]!.replace(/^ +/gm, ""));
   const setup = blocks.find(block => block.startsWith("run=$(mktemp"))!;
   expect(setup).toContain("printf 'run=%q\\nscope=%q\\n' \"$run\" \"$scope\" > \"$run/env\"");
-  expect(setup).toContain("cat >> \"$run/env\" <<'EOF'\nfs=");
+  expect(setup).not.toContain("fs=");
   const later = blocks.filter(block => /\$run|\$fs|\$scope/.test(block) && block !== setup);
   expect(later.length).toBeGreaterThanOrEqual(4);
   for (const block of later) expect(block, block).toStartWith(". <run>/env\n");
@@ -198,7 +198,7 @@ test("run, scope and fs live in $run/env, and every later shell block sources it
 test("the codex seat reads its brief from a file, never from an inline argument", () => {
   const fan = section(skill, "Fan out");
   expect(fan).not.toContain("\"<brief>\"");
-  expect(fan).toContain("-o \"$run/adversary-<n>.report.md\" - < \"$run/brief-<n>.md\"");
+  expect(fan).toContain("--prompt \"$run/brief-<n>.md\"");
   expect(fan).toContain("its backticks run as commands");
   const session = readFileSync(join(probe, "review-2", "brief-stdin-session.txt"), "utf8");
   expect(session).toContain("Markers that must arrive literally: `$HOME`, $(whoami), `uname -a`");
@@ -210,7 +210,7 @@ test("a reported command is rerun from a file, so a quote in it cannot escape th
   const verify = section(skill, "Verify");
   expect(verify).not.toContain("sh -c '<command>'");
   expect(skill).not.toMatch(/sh -c '<[^>]*>'/);
-  expect(verify).toContain("-- sh \"$run/rerun-<n>-<k>.sh\" < /dev/null");
+  expect(verify).toContain("-- sh \"$run/rerun-<n>-<k>.sh\"\n");
   expect(verify).toContain("Never paste a reported command into your own command line");
   expect(verify).toContain("use the Write tool");
   expect(verify).toContain("quoted heredoc (`<<'EOF'`), after you check that no line of the command is `EOF`");
@@ -223,7 +223,9 @@ test("a reported command is rerun from a file, so a quote in it cannot escape th
 
 test("the profile does not deny the run directory, and the skill says what that leaves open", () => {
   const fan = section(skill, "Fan out");
-  expect(/\n\s*fs=.*/.exec(skill)![0]).not.toContain("\\\"$run\\\"=");
+  const launches = [...skill.matchAll(/```sh\n([\s\S]*?)```/g)].map(match => match[1]!).filter(block => block.includes("codex-sandbox.ts"));
+  expect(launches.length).toBe(2);
+  for (const block of launches) expect(block).not.toContain("--deny \"$run\"");
   expect(fan).toContain("The profile does not stop the seat from reading the other seats' clones and reports");
   const probeOut = readFileSync(join(probe, "review-2", "run-none.txt"), "utf8");
   expect(probeOut).toContain("cd: /tmp/interrogate-r2probe.f6SgYi/adversary-3: Not a directory");
@@ -232,19 +234,14 @@ test("the profile does not deny the run directory, and the skill says what that 
 
 test("the codex seat reads no home or scope secrets, writes only its worktree, has no network, and the probe proves it", () => {
   const fan = section(skill, "Fan out");
-  const command = [...fan.matchAll(/```sh\n([\s\S]*?)```/g)].map(match => match[1]!).filter(block => /fs=|codex exec/.test(block)).join("\n");
+  const command = [...fan.matchAll(/```sh\n([\s\S]*?)```/g)].map(match => match[1]!).filter(block => block.includes("codex-sandbox.ts exec")).join("\n").replace(/\\\n\s*/g, " ");
   for (const entry of [
-    "\\\":root\\\"=\\\"read\\\"",
-    "\\\"$HOME\\\"=\\\"none\\\"",
-    "\\\"$scope\\\"=\\\"none\\\"",
-    "\\\":project_roots\\\"=\\\"write\\\"",
-    "codex exec --skip-git-repo-check",
-    "-c \"permissions.interrogate.filesystem=$fs\"",
-    "-c 'default_permissions=\"interrogate\"'",
-    "-c 'approval_policy=\"never\"'",
-    "-C \"$run/adversary-<n>\" -o \"$run/adversary-<n>.report.md\"",
+    "codex-sandbox.ts exec --sandbox workspace-write --profile interrogate",
+    "--deny \"$scope\"",
+    "-C \"$run/adversary-<n>\"",
+    "-o \"$run/adversary-<n>.report.md\"",
   ]) expect(command, entry).toContain(entry);
-  expect(command).not.toContain("--add-dir");
+  expect(command).not.toMatch(/--add-dir|--read|network/);
   expect(fan).toContain("sandbox: workspace-write [workdir]");
   expect(fan).toContain("do not turn off the user's codex hooks or instructions");
   expect(fan).not.toContain("replace the user's codex config");
