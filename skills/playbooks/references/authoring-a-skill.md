@@ -4,31 +4,36 @@
 
 ## You own
 
-The skill's voice. Keep only prose that changes a decision.
+What the skill asks for, not how the agent gets there. A skill holds five kinds of content: the ideal result, tools, guards, facts and gotchas, and optional route notes for a named model (Soma's `docs/skill-contract.md`). A procedure that must run the same way every time is code: a script, a CLI verb or a check. Keep only prose that changes a decision.
 
 ## Criteria
 
-- C1: Frontmatter has `name` and `description` (probe: read the head of the file).
-- C2: Every pointer in the skill resolves (probe: the bundled-skill reference test, or a grep and stat).
-- C3: The projected copy matches the source (probe: diff after install).
+- C1: `SKILL.md` states the ideal result: what done looks like, the deliverable's format and the taste it is judged by (probe: its `## Ideal result` section).
+- C2: Every other line is a tool (an exact command, path, flag or API shape), a guard (a permission, evidence, review or safety boundary) or a fact or gotcha (dated where it can go stale) (probe: read each section against the five kinds).
+- C3: `soma skill check <skill-dir>` exits 0 (probe: its output).
+- C4: Frontmatter has `name` and `description`, and the `description` says when to use the skill and when not (probe: read the head of the file).
+- C5: The projected copy matches the source (probe: diff after install).
 
 ## Anti
 
+- A draft that lists steps for the agent and names no ideal result is not ready for review (probe: `soma skill check` reports `method-section` or `missing-ideal-result`).
+- No step list or model name outside a `Route notes (model: …)` section (probe: `soma skill check`).
 - No rule a check already enforces is restated in prose (probe: grep the doctrine for it).
 
 ## Guards
 
+- Run `soma skill check <skill-dir>` before you ask for review. A new skill has no violation; a changed skill adds none to its baseline.
 - Validate before you call it done: frontmatter has `name` and `description`, every referenced file exists, links resolve.
 - Project it with `soma install` and read the projected copy once.
+- A route note names its model and stays only while it changes the result on that model.
 
 ## Known route
 
 1. Check that no existing skill or reference already covers this; extend it instead of adding a second home.
-2. Write the trigger first: the `description` names when to use it and when not.
-3. Tell the agent what to do; explain why only where the rule is confusing without a reason.
-4. Point at structural sources (types, schemas, other skills by path) instead of restating them.
-5. Move bulk detail into `references/` files read on demand; keep the entry file short.
-6. Add a test where the skill has structure a test can hold (a table that parses, a pointer that resolves).
+2. Write the ideal result first, then the `description`: when to use the skill and when not.
+3. Turn each instruction to do X, then Y into the result it serves, a tool or a guard. A sequence that must not vary becomes a script the skill names under Tools.
+4. Point at structural sources (types, schemas, other skills by path) instead of restating them, and move bulk facts into `references/` files read on demand.
+5. Add a test where the skill has structure a test can hold (a table that parses, a pointer that resolves).
 
 ## Principles
 
@@ -36,4 +41,4 @@ The skill's voice. Keep only prose that changes a decision.
 
 ## Reply
 
-What the skill does, the key design decisions, and the validation output.
+What the skill is for, its ideal result, the key design decisions, and the `soma skill check` output.
