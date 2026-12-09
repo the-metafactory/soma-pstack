@@ -254,6 +254,18 @@ test("the feature card routes several valid shapes to arena and a contested desi
   expect(guards.some(guard => /design is contested[^\n]*`\/interrogate`/.test(guard))).toBe(true);
 });
 
+// The skill contract (soma#1196, docs/skill-contract.md in Soma): a skill holds the
+// ideal result, tools, guards, facts and gotchas, and route notes for a named model.
+// The card asks for those kinds, not for instructions, and gates review on the lint.
+test("the authoring card asks for the five kinds and gates review on soma skill check", () => {
+  const card = readCard("authoring-a-skill.md");
+  const owned = sectionOf(card, "You own").toLowerCase();
+  for (const kind of ["ideal result", "tools", "guards", "facts and gotchas", "route notes"]) expect(owned).toContain(kind);
+  expect(guardsOf("authoring-a-skill.md")).toMatch(/Run `soma skill check <skill-dir>` before you ask for review/);
+  expect(sectionOf(card, "Anti")).toMatch(/lists steps for the agent and names no ideal result is not ready for review/);
+  expect(card).not.toMatch(/Tell the agent what to do/);
+});
+
 test("the eval card picks candidate and judge models by arena's phases, and those phases exist", () => {
   const card = readCard("eval.md");
   expect(card).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase A \(Frame\) step 3/);

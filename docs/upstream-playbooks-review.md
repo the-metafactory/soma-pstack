@@ -82,6 +82,10 @@ On 2026-12-09 the cards were re-ported to upstream `aa9d1df`, which matches upst
 
 A contract card states **You own**, **Criteria**, **Anti**, **Guards** and **Reply**. A step that was a guard (an evidence, permission, review or safety boundary, such as reproducing on the named surface before the fix or pushing only under approval) moved under Guards, and the remaining steps sit under an optional **Known route** the agent may follow, shorten or replace. `test/playbooks.test.ts` holds each card's guards from before the move, so a guard lost in a later edit fails the suite. The shipping card keeps its merge preconditions as Guards until soma#1210 (S13) decides where the merge gate lives.
 
+## Authoring card and the skill contract (soma#1197)
+
+On 2026-12-09 `authoring-a-skill.md` left upstream's wording. Upstream at `aa9d1df` says "Tell it to do the thing", which asks an author for instructions. The card here asks for the five kinds of Soma's skill contract (ideal result, tools, guards, facts and gotchas, route notes for a named model) and runs `soma skill check` before review. Upstream's keepers stay: extend an existing skill before adding one, keep only prose that changes a decision, point at structural sources, validate frontmatter and links. A re-port keeps this card's You own, Criteria, Anti and Guards.
+
 ## `no-prose`
 
 The `no-prose` member is a port of upstream `pstack/skills/no-prose/SKILL.md` at `aa9d1df`. Adaptations: the inventory names Soma and Claude Code locations next to Cursor's; the principle is read from Soma's `encode-lessons-in-structure.md`; the judge comes from arena Phase C. Three guards are added from Soma's policy: edit the source, never an installed or projected copy; changes to the principal's behavior policy or purpose text are proposals; deleting a whole skill, card or doc waits for the principal's yes. A probe on `skills/worktree-audit` is in [`verification/soma-1195/`](verification/soma-1195/no-prose-worktree-audit.md).
