@@ -35,7 +35,7 @@ A playbook card is the contract for one task shape: what you own, the criteria, 
 Using a card:
 
 - Its **Guards** bind on every run. A guard you cannot meet is reported, never skipped silently.
-- Its **Known route**, when it has one, is a route that has worked before. Follow it, shorten it or take another way; the criteria and guards decide whether the work is done.
+- Its **Route notes**, when it has them, give a route that has worked before. Follow it, shorten it or take another way; the criteria and guards decide whether the work is done.
 - In an Algorithm run, its **Criteria** and **Anti** are templates: rewrite each for the task and pass them to `algorithm new --criterion "C1:…"` and `--anti-criterion`.
 - Its **Principles** are the ones that most often decide that shape. They live in the-algorithm skill, so a card names each as `the-algorithm/references/principles/<name>.md`, relative to the Soma skills directory; the full vocabulary is `the-algorithm/references/principles.md`.
 - Its **Reply** lists what the final message must contain.

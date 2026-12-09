@@ -26,7 +26,7 @@ The exit condition. Define done, then drive to it.
 - Stop for the principal only on an irreversible action, a real preference call, or a dead end.
 - A plateau is not a stop; change approach. Never relax the predicate to declare victory.
 
-## Known route
+## Route notes
 
 1. Choose how you wake: an event to watch where one exists, with a long time-based heartbeat as fallback; otherwise a fixed interval sized to when the result is worth re-checking.
 2. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, and commits if it advanced.

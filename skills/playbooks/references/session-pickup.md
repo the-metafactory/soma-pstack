@@ -20,7 +20,7 @@ The resume point. The prior trail is input; do not redo it.
 - Re-check only the inherited claims the remaining work depends on, on the real artifact. A prior self-report is not proof.
 - Name the resume point before new work starts.
 
-## Known route
+## Route notes
 
 1. Locate the trail: the Algorithm run (`algorithm list`, `algorithm show`), the VSA, a handoff note, the branch.
 2. Read the last state first, then scan back for the decision points. Parse a long transcript in a subagent and keep only its reduced timeline in the main thread.

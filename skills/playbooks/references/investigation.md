@@ -21,7 +21,7 @@ The answer. It is cited, and it is read-only.
 - Cite each claim with `file:line`, a command or a URL.
 - Separate what you read from what you infer; mark inference as such.
 
-## Known route
+## Route notes
 
 1. Restate the question in one sentence. If the premise looks wrong, say so before answering it.
 2. Recall prior work on the topic before reading fresh (the registry's `RecallPriorWork`).

@@ -22,7 +22,7 @@ The metric and the experiment's integrity. One change, one measurement, keep or 
 - Keep a change only when the metric moves past noise and the gate stays green; otherwise revert it in full. Log the row either way.
 - Correctness and simplicity outrank the number. Never relax the predicate.
 
-## Known route
+## Route notes
 
 1. Read the target's architecture, name the workload dimensions that move the result, and pick a case that reproduces the complaint. Fix one metric, its better direction, and a stop predicate that pairs a target with a minimum number of attempts.
 2. Build the harness: one command prints the metric as a median of several runs.

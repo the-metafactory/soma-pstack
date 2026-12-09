@@ -27,7 +27,7 @@ Seed `algorithm new` with these, rewritten for the bug:
 - Make the smallest change the evidence justifies. Revert anything a refuted hypothesis motivated.
 - Run the suites the change can reach before you open the change for review.
 
-## Known route
+## Route notes
 
 1. Restate the report in one plain sentence. If it rests on a wrong premise or chases a red herring, say so before reproducing.
 2. If it will not reproduce, tighten conditions, synthesize the trigger or instrument until it fires.

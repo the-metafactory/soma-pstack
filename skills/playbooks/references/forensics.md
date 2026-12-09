@@ -22,7 +22,7 @@ The diagnosis. It comes from the artifact, not from theorizing over the source, 
 - A frame with no source mapping is not yet a diagnosis.
 - Change no file. Hand back the diagnosis and route the fix to the Bug fix or Perf issue card.
 
-## Known route
+## Route notes
 
 1. If nothing is captured yet, capture the live signal on the real surface: a CPU profile, a heap snapshot or a trace.
 2. Identify the format and load it with the right tool. Parse a large artifact in a subagent and keep only the reduced finding in the main thread.

@@ -22,7 +22,7 @@ A clean stop that a cold-start session can resume from.
 - Cancel any delegated work still running, or record where it will land.
 - Make the work durable: commit uncommitted edits as one clear `wip:` commit on the current branch. If the tree is broken, say so in the commit body.
 
-## Known route
+## Route notes
 
 1. Record the state in the Algorithm run: progress, what is verified, the next step, key files, gotchas.
 2. Write the first action on resume as one line a cold-start session can execute.

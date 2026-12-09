@@ -112,7 +112,7 @@ with `humanizer` as the prose pass and mermaid or the `art` skill for pictures. 
 acceptance run and grep gate are under [`docs/verification/node-16/`](docs/verification/node-16/).
 
 [playbooks](skills/playbooks/SKILL.md) holds the playbook cards, one contract card per task shape: You own, Criteria,
-Anti, Guards and Reply, with an optional Known route. They
+Anti, Guards and Reply, with optional Route notes. They
 used to ship in Soma's the-algorithm skill; a Soma home without this pack has no cards. Soma reads the index from the
 installed member's SKILL.md and projects it into the working method's Playbooks section, and its mode hook points a card
 hint at `skills/playbooks/references/<card>.md`. The index table's header and row shape are therefore a contract with
