@@ -41,7 +41,8 @@ test("the cards Soma's classifier hints at exist", () => {
 // Moved from Soma's bundled-skill-references test (soma#922): cards are short by
 // contract, cheap enough to load per run. A card is a contract card (soma#1201):
 // the five headings in this order, optional Route notes for the remaining
-// method, and no Steps section.
+// method, and no Steps section. A card serves every model, so its Route notes
+// heading carries no `(model: …)` qualifier and any other heading fails.
 const CARD_HEADINGS = ["You own", "Criteria", "Anti", "Guards", "Route notes", "Principles", "Reply"];
 const REQUIRED_HEADINGS = ["You own", "Criteria", "Anti", "Guards", "Reply"];
 test("every card is a contract card", () => {
