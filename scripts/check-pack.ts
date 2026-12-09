@@ -145,6 +145,8 @@ function checkMemberManifest(member: string, path: string, errors: string[]): vo
   }
 }
 
+export const ordersFileRead = /\b(?:read|open|see|consult|inspect)\b[^.]{0,40}\{path\}/i;
+
 function checkNudges(value: unknown, path: string, errors: string[]): void {
   if (!Array.isArray(value)) {
     errors.push(`${path}: SKILL.md nudge must be a list`);
@@ -170,6 +172,9 @@ function checkNudges(value: unknown, path: string, errors: string[]): void {
       }
     }
     if (!nonEmpty(rule.text)) errors.push(`${label}.text must be a non-empty string`);
+    else if (ordersFileRead.test(rule.text)) {
+      errors.push(`${label}.text must state what the next action must satisfy, not order a read of {path}`);
+    }
   }
 }
 

@@ -5,7 +5,7 @@ route: "Running a benchmark, measuring performance yourself, or reporting a spee
 nudge:
   - tool: '^Bash$'
     command: '^(?:hyperfine|bench|benchmarks?)(?:\s|$)'
-    text: 'You ran a benchmark. Read {path} and run its checklist before you report or act on the number.'
+    text: 'Before you report or act on this benchmark number, it must name its limiter, compare tuned sides, stay within hardware limits, count errors, hold across repeated alternating runs, be weighed against the end-to-end path and prove the timed work ran (checklist: {path}).'
 disable-model-invocation: true
 triggers:
   - pattern: "/benchmark-checklist"
