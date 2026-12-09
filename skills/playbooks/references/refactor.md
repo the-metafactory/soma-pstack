@@ -23,6 +23,7 @@ Large or cross-cutting structural work does not fit this card: offer the princip
 - Pin the current behavior first: a characterization test, a snapshot or an equivalence harness. Type check and lint are not a pin.
 - Every step keeps the pin green.
 - For an interface change, migrate every caller and delete the old interface in the same change. No compatibility shims.
+- Check every rename against strings, docs and back-references, not only the compiler.
 - Prove behavior is unchanged on the real artifact; for a large reshape, diff old against new output.
 - Keep the change only if it lowers what a reader must hold; otherwise revert it.
 
@@ -31,8 +32,7 @@ Large or cross-cutting structural work does not fit this card: offer the princip
 1. Name the structure the code is missing, and the target shape you would build today.
 2. Subtract before adding: delete dead code, one-caller wrappers and orphan references first.
 3. Move in small steps.
-4. Check every rename against strings, docs and back-references, not only the compiler.
-5. Commit in order, each commit green on the pin: the subtraction first, then the reshape, then any follow-on cleanup.
+4. Commit in order, each commit green on the pin: the subtraction first, then the reshape, then any follow-on cleanup.
 
 ## Principles
 

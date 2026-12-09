@@ -18,7 +18,8 @@ That nothing in use or unsaved is lost. Removal is irreversible, so the audit an
 ## Guards
 
 - Read worktree paths from `git worktree list`, never by hand.
-- Treat the audit's bucket as advice. A live session wins over `safe`.
+- Treat the audit's bucket as advice. Cross-check every candidate against what is live: running agent sessions, ranger workers and open PRs. A live session wins over `safe`.
+- For each `verify-recent-session` row, or any doubt, read that session's transcript in a subagent and report whether it is still going and which worktrees it uses, before the row goes on the prune list.
 - Show the principal the prune list with each path, its size and its bucket. A `wip:N` row shows its diff; a `scratch:N` row names its files. Remove nothing before approval.
 - Use `--force` only for ignored build output. Branches survive; delete one only when asked.
 - Name each other reclaimer with its size before removing it, and skip any the principal keeps.
@@ -26,11 +27,9 @@ That nothing in use or unsaved is lost. Removal is irreversible, so the audit an
 ## Known route
 
 1. Record `df -h /`. For each repo, run the `worktree-audit` skill's script on it, after a `git fetch` when the base ref may be stale. It suggests a bucket per worktree.
-2. Cross-check every candidate against what is live: running agent sessions, ranger workers and open PRs.
-3. For each `verify-recent-session` row, or any doubt, read that session's transcript in a subagent and report whether it is still going and which worktrees it uses.
-4. Remove each approved worktree with `git worktree remove <path>`, then run `git worktree prune`.
-5. Other reclaimers: old agent scratch directories under the temp root, the bun cache (`bun pm cache rm`), Docker images, Xcode `DerivedData`.
-6. Record `df -h /` again and list the worktrees again.
+2. Remove each approved worktree with `git worktree remove <path>`, then run `git worktree prune`.
+3. Other reclaimers: old agent scratch directories under the temp root, the bun cache (`bun pm cache rm`), Docker images, Xcode `DerivedData`.
+4. Record `df -h /` again and list the worktrees again.
 
 ## Principles
 

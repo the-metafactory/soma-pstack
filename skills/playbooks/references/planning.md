@@ -20,6 +20,7 @@ The slices, their blockers and live probes. The principal owns the go to execute
 
 - Each slice carries a deliverable, acceptance criteria and a live probe: the command or verify-skill run that shows it working. Tests alone don't count. A slice that can move performance names its metric, the trunk baseline measured first, and the number that fails.
 - A slice that changes an interaction waits for the principal's review before merge.
+- No plan file unless the principal asks; one would go in `docs/plans/` and be deleted on completion.
 - Hand back and stop. Execution starts only on the principal's go.
 
 ## Known route
@@ -27,7 +28,7 @@ The slices, their blockers and live probes. The principal owns the go to execute
 1. 1–2 PRs with an obvious approach → skip; run Feature.
 2. Settle open questions with the Prototype card first.
 3. Slice into vertical, independently verifiable PRs with explicit blockers (`to-tickets` rules; expand-contract for wide refactors).
-4. File the slices: as orienteer build nodes on a map (build-brief), otherwise with `to-tickets`. No plan file unless the principal asks; one would go in `docs/plans/` and be deleted on completion.
+4. File the slices: as orienteer build nodes on a map (build-brief), otherwise with `to-tickets`.
 5. Run the structure check (`soma graph audit`) and fix what it reports.
 
 ## Principles

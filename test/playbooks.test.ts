@@ -57,9 +57,8 @@ test("every card is a contract card", () => {
     const order = headings.map(heading => CARD_HEADINGS.indexOf(heading));
     if (order.some((rank, index) => index > 0 && rank <= order[index - 1]!)) misshapen.push(`${card}: headings out of order`);
     if (headings.at(-1) !== "Reply") misshapen.push(`${card}: does not end with Reply`);
-    if (stepsOf(text).length > 0 && routeOf(card) === "") misshapen.push(`${card}: numbered steps outside a Known route`);
-    if (stepsOf(sectionOf(text, "Guards")).length > 0) misshapen.push(`${card}: numbered steps under Guards`);
-    if (sectionOf(text, "Guards").split("\n").filter(line => line.startsWith("- ")).length === 0) misshapen.push(`${card}: no guard`);
+    if (stepsOf(text).length !== stepsOf(routeOf(card)).length) misshapen.push(`${card}: numbered steps outside the Known route`);
+    if (!guardsOf(card).split("\n").some(line => line.startsWith("- "))) misshapen.push(`${card}: no guard`);
   }
   expect(misshapen).toEqual([]);
 });
@@ -70,6 +69,7 @@ test("every card is a contract card", () => {
 const GUARDS: Record<string, string[]> = {
   "authoring-a-skill.md": ["every referenced file exists, links resolve", "read the projected copy once"],
   "autonomous-run.md": [
+    "only when it serves the goal",
     "State the exit condition as a checkable predicate before the first iteration.",
     "Append one row per fork, revert or verified unit to the run's decision trail",
     "Discard changes that did not help.",
@@ -87,6 +87,8 @@ const GUARDS: Record<string, string[]> = {
   ],
   "cleanup.md": [
     "never by hand",
+    "Cross-check every candidate against what is live",
+    "read that session's transcript in a subagent",
     "A live session wins over `safe`.",
     "Remove nothing before approval.",
     "Use `--force` only for ignored build output. Branches survive; delete one only when asked.",
@@ -97,12 +99,20 @@ const GUARDS: Record<string, string[]> = {
     "Hold the checks and the rubric back from candidates.",
     "does not say other candidates exist",
     "`eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate` or `arena`",
+    "The judge is not the producer and comes from a vendor other than yours",
     "count an order flip as a tie",
+    "Call a gap inside the noise inconclusive.",
     "not from its own report",
     "intention-to-treat totals",
     "Read every output yourself and compare to the judge.",
   ],
-  "feature.md": ["Write the criteria before the code", "Verify on the surface the user will touch, not only through unit tests."],
+  "feature.md": [
+    "Write the criteria before the code",
+    "Verify on the surface the user will touch, not only through unit tests.",
+    "Get a second opinion at the commitment boundary",
+    "goes through [`/arena`](../../arena/SKILL.md): read its SKILL.md and follow it",
+    "If the design is contested, read [`/interrogate`](../../interrogate/SKILL.md) and follow it",
+  ],
   "forensics.md": [
     "If a capture exists, treat it as fixed data and do not rerun it.",
     "label the finding as the strongest hypothesis the artifact supports",
@@ -136,12 +146,13 @@ const GUARDS: Record<string, string[]> = {
     "Keep a change only when the metric moves past noise and the suites stay green; revert the rest.",
     "Measure again with the same harness",
   ],
-  "planning.md": ["Tests alone don't count.", "Hand back and stop. Execution starts only on the principal's go."],
+  "planning.md": ["Tests alone don't count.", "No plan file unless the principal asks", "Hand back and stop. Execution starts only on the principal's go."],
   "prototype.md": ["outside production source", "Drive each variant through `verify-<project>`", "The principal picks."],
   "refactor.md": [
     "Type check and lint are not a pin.",
     "the pin green",
     "migrate every caller and delete the old interface in the same change. No compatibility shims.",
+    "Check every rename against strings, docs and back-references, not only the compiler.",
     "Prove behavior is unchanged on the real artifact",
     "otherwise revert it",
   ],
@@ -155,7 +166,8 @@ const GUARDS: Record<string, string[]> = {
     "touches security, auth, secrets, data deletion or a migration",
     "A queued or auto-merge request is not a merge.",
     "stop at the first PR without a passing verdict",
-    "Change nothing else in the stack while it lands.",
+    "Change nothing else in the stack while it lands",
+    "diagnose a stalled merge before you touch it",
   ],
 };
 
@@ -237,15 +249,15 @@ test("every relative link in a card resolves", () => {
 });
 
 test("the feature card routes several valid shapes to arena and a contested design to interrogate", () => {
-  const steps = stepsOf(routeOf("feature.md"));
-  expect(steps.some(step => /several valid shapes[^\n]*`\/arena`/.test(step))).toBe(true);
-  expect(steps.some(step => /design is contested[^\n]*`\/interrogate`/.test(step))).toBe(true);
+  const guards = guardsOf("feature.md").split("\n");
+  expect(guards.some(guard => /several valid shapes[^\n]*`\/arena`/.test(guard))).toBe(true);
+  expect(guards.some(guard => /design is contested[^\n]*`\/interrogate`/.test(guard))).toBe(true);
 });
 
 test("the eval card picks candidate and judge models by arena's phases, and those phases exist", () => {
-  const steps = routeOf("eval.md");
-  expect(steps).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase A \(Frame\) step 3/);
-  expect(steps).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase C \(Cross-judge\)/);
+  const card = readCard("eval.md");
+  expect(card).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase A \(Frame\) step 3/);
+  expect(card).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase C \(Cross-judge\)/);
   const arena = readFileSync(join(pack, "arena", "SKILL.md"), "utf8");
   const frame = arena.split(/^## /m).find(section => section.startsWith("Phase A: Frame\n"));
   expect(stepsOf(frame ?? "")[2]).toMatch(/^3\. Pick the runners\./);
@@ -260,11 +272,11 @@ test("large refactors and work no card fits are offered to the principal as figu
 });
 
 test("an autonomous run takes side work only for the goal, in its own PR, and keeps a heartbeat", () => {
-  const steps = readCard("autonomous-run.md");
-  expect(steps).toMatch(/only when it serves the goal/);
-  expect(steps).toMatch(/side fix in its own PR/);
-  expect(steps).toMatch(/return to the predicate check after each side fix/i);
-  expect(steps).toMatch(/event to watch[^\n]*heartbeat as fallback/);
+  const card = readCard("autonomous-run.md");
+  expect(card).toMatch(/only when it serves the goal/);
+  expect(card).toMatch(/side fix in its own PR/);
+  expect(card).toMatch(/return to the predicate check after each side fix/i);
+  expect(card).toMatch(/event to watch[^\n]*heartbeat as fallback/);
 });
 
 test("the playbooks member pins the upstream commit its cards were synced to", () => {
@@ -272,32 +284,31 @@ test("the playbooks member pins the upstream commit its cards were synced to", (
 });
 
 test("the eval card carries upstream's blinding rules", () => {
-  const steps = readCard("eval.md");
-  expect(steps).toMatch(/never for a list of the skills, principles or files it applied/);
-  expect(steps).toMatch(/does not say other candidates exist/);
+  const card = readCard("eval.md");
+  expect(card).toMatch(/never for a list of the skills, principles or files it applied/);
+  expect(card).toMatch(/does not say other candidates exist/);
   for (const word of ["eval", "test", "judge", "experiment", "rubric", "score", "compare", "benchmark", "candidate", "arena"]) {
-    expect(steps).toContain(`\`${word}\``);
+    expect(card).toContain(`\`${word}\``);
   }
-  expect(steps).toMatch(/from the files it opened and the shape of its code/);
+  expect(card).toMatch(/from the files it opened and the shape of its code/);
 });
 
 test("the eval card carries the controls upstream added at aa9d1df", () => {
   const card = readCard("eval.md");
-  const steps = card;
-  expect(steps).toMatch(/preregister[^\n]*exclusion rule and the promote threshold/i);
-  expect(steps).toMatch(/unmodified control arm on identical \`\(task, model\)\` cells/);
-  expect(steps).toMatch(/negative-control task/);
-  expect(steps).toMatch(/swap the A\/B order across two passes and count an order flip as a tie/);
-  expect(steps).toMatch(/simply the longer outputs/);
-  expect(steps).toMatch(/intention-to-treat totals/);
-  expect(steps).toMatch(/blinded baseline-versus-variant pairs/);
+  expect(card).toMatch(/preregister[^\n]*exclusion rule and the promote threshold/i);
+  expect(card).toMatch(/unmodified control arm on identical \`\(task, model\)\` cells/);
+  expect(card).toMatch(/negative-control task/);
+  expect(card).toMatch(/swap the A\/B order across two passes and count an order flip as a tie/);
+  expect(card).toMatch(/simply the longer outputs/);
+  expect(card).toMatch(/intention-to-treat totals/);
+  expect(card).toMatch(/blinded baseline-versus-variant pairs/);
   expect(card).not.toMatch(/medium-fast/);
 });
 
 test("the bug-fix card seeds hypotheses with how and why and commits the failing repro first", () => {
-  const steps = readCard("bug-fix.md");
-  expect(steps).toMatch(/seeded with `how` over the affected subsystem and `why` for its regression history/);
-  expect(steps).toMatch(/failing reproduction[^\n]*before the fix/);
+  const card = readCard("bug-fix.md");
+  expect(card).toMatch(/seeded with `how` over the affected subsystem and `why` for its regression history/);
+  expect(card).toMatch(/failing reproduction[^\n]*before the fix/);
 });
 
 test("the refactor card commits the subtraction, then the reshape, then follow-on cleanup", () => {
@@ -306,8 +317,8 @@ test("the refactor card commits the subtraction, then the reshape, then follow-o
 
 test("session pickup parses a long transcript in a subagent and picks one of four verdicts", () => {
   const card = readCard("session-pickup.md");
-  const steps = routeOf("session-pickup.md");
-  expect(steps).toMatch(/long transcript in a subagent/);
-  expect(steps).toMatch(/continue the execution, ship a finished recommendation, ratify or override a prior conclusion, or postmortem a failed run/);
+  const route = routeOf("session-pickup.md");
+  expect(route).toMatch(/long transcript in a subagent/);
+  expect(route).toMatch(/continue the execution, ship a finished recommendation, ratify or override a prior conclusion, or postmortem a failed run/);
   expect(card).toContain("`the-algorithm/references/principles/guard-the-context-window.md`");
 });

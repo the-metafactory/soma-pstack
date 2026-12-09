@@ -23,14 +23,12 @@ What lands. Only a head that Sage reviewed, with green checks, merges, and only 
 - Check that the head's CI is green and that the change passed on its real surface. Green CI alone is not a verdict.
 - Escalate instead of merging when a finding you would dismiss touches security, auth, secrets, data deletion or a migration.
 - Read each merge back (`gh pr view <pr> --json state,mergedAt,baseRefName`). A queued or auto-merge request is not a merge.
-- Land bottom-up and stop at the first PR without a passing verdict. Change nothing else in the stack while it lands.
+- Land bottom-up and stop at the first PR without a passing verdict. Change nothing else in the stack while it lands, and diagnose a stalled merge before you touch it.
 
 ## Known route
 
 1. Land the lowest unmerged PR (`gh pr merge <pr> --squash`).
 2. Retarget the next PR to trunk, move its patch onto the merge result and push with `--force-with-lease`. The patch-id guard decides whether its verdict survives; wait for its CI.
-3. Diagnose a stalled merge before you touch it.
-
 ## Principles
 
 `the-algorithm/references/principles/verify-before-claiming.md`, `the-algorithm/references/principles/weigh-review-findings-on-merit.md`, `the-algorithm/references/principles/ask-before-irreversible.md`.

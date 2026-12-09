@@ -22,7 +22,7 @@ The exit condition. Define done, then drive to it.
 - State the exit condition as a checkable predicate before the first iteration.
 - Append one row per fork, revert or verified unit to the run's decision trail: time, phase, decision, why, evidence pointer (a path or SHA), result.
 - Discard changes that did not help. Do not leave them to ride.
-- Put each side fix in its own PR.
+- Take on a problem you meet on the way only when it serves the goal, and fix it yourself when the fix is reversible. Put each side fix in its own PR.
 - Stop for the principal only on an irreversible action, a real preference call, or a dead end.
 - A plateau is not a stop; change approach. Never relax the predicate to declare victory.
 
@@ -30,9 +30,8 @@ The exit condition. Define done, then drive to it.
 
 1. Choose how you wake: an event to watch where one exists, with a long time-based heartbeat as fallback; otherwise a fixed interval sized to when the result is worth re-checking.
 2. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, and commits if it advanced.
-3. Take on a problem you meet on the way only when it serves the goal, and fix it yourself when the fix is reversible.
-4. Return to the predicate check after each side fix.
-5. Stop when the predicate is met.
+3. Return to the predicate check after each side fix.
+4. Stop when the predicate is met.
 
 ## Principles
 
