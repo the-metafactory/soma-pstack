@@ -158,15 +158,13 @@ const GUARDS: Record<string, string[]> = {
     "otherwise revert it",
   ],
   "session-pickup.md": ["A prior self-report is not proof."],
+  // The verdict, patch-id, CI, bottom-up and read-back guards moved into
+  // `soma ship merge` (soma#1210, S13); the card keeps what the verb cannot judge.
   "shipping.md": [
-    "Without one, stop at merge-ready and report.",
-    "`changes-requested` blocks the merge",
-    "Your own review is not a verdict.",
-    "`git patch-id`",
-    "Green CI alone is not a verdict.",
+    "Merge only with `soma ship merge <pr>`.",
+    "a `merge` grant in the permissions table",
+    "Without it, stop at merge-ready and report.",
     "touches security, auth, secrets, data deletion or a migration",
-    "A queued or auto-merge request is not a merge.",
-    "stop at the first PR without a passing verdict",
     "Change nothing else in the stack while it lands",
     "diagnose a stalled merge before you touch it",
   ],
@@ -176,6 +174,13 @@ test("every card's guards from before the move are still under its Guards", () =
   expect(Object.keys(GUARDS).sort()).toEqual(cards);
   const lost = cards.flatMap(card => GUARDS[card]!.filter(guard => !guardsOf(card).includes(guard)).map(guard => `${card}: ${guard}`));
   expect(lost).toEqual([]);
+});
+
+test("the shipping card leaves the merge preconditions to soma ship merge", () => {
+  const text = readCard("shipping.md");
+  for (const step of ["patch-id", "gh pr view", "bottom-up", "--force-with-lease"]) expect(text, step).not.toContain(step);
+  expect(text).not.toContain("gh pr merge <");
+  expect(sectionOf(text, "Reply")).toMatch(/What landed, each PR's verdict and the head it covered.*where the run stopped/);
 });
 
 test("the bug-fix card guards reproduction on the named surface before the fix", () => {
