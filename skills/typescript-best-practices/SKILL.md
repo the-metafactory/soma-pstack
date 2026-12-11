@@ -6,6 +6,10 @@ paths: ["**/*.ts", "**/*.tsx"]
 
 # TypeScript best practices
 
+## Ideal result
+
+TypeScript changes represent domain states with the simplest total type, validate external data at the boundary, reuse types from their owner and handle variants exhaustively. The code and evidence use real interfaces where practical, and diagnostics carry useful context.
+
 Read the **type-system-discipline** principle (`references/principles/type-system-discipline.md` in the Soma `the-algorithm` skill) first.
 
 | Rule | Summary |

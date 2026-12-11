@@ -13,6 +13,10 @@ triggers:
 
 # Maintain a verification skill
 
+## Ideal result
+
+Every mapped feature has source coverage and a live verdict of driven, gated by a rule or unreachable for a demonstrated reason. Verification-only corrections are proven live, the run preserves evidence through cleanup, and product gaps are reported. The handoff states whether the pass was clean, changed or blocked. A changed pass has one local correction branch and at most one PR with authorization.
+
 A feature map rots as soon as the app changes. This skill is the upkeep loop for a skill that `/create-verification-skill` generated, or for any project-local verification skill with a feature map. The unit of rigor is the feature, not the sentence: cover every feature file from source and exercise every feature live, without driving every bullet to its own verdict.
 
 ## Outcomes

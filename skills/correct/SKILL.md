@@ -11,6 +11,10 @@ triggers:
 
 # Correct
 
+## Ideal result
+
+A dry-run report groups mistakes grounded in at least two independent incidents, proposes an enforcer for each and explains why stronger enforcement was unavailable. For classes the principal approves, the resulting repo has the strongest practical guard, evidence that each new check catches a real past mistake and passes on the fix, and an updated rule-to-enforcer table. The default dry-run leaves the repository and external services untouched.
+
 The principal keeps correcting agents in this repo for the same mistakes. Change the repo so the next agent cannot make them.
 
 Assume every contributor is an agent that sees only the files it opened, copies the nearest example and takes the shortest path that compiles. Design the repo so a change that looks right from one file is right for the whole repo.

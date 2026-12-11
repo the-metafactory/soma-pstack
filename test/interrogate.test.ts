@@ -67,10 +67,14 @@ test("intent is restated inline, not through an unported skill", () => {
 test("the default adversaries span two model families and a named roster wins", () => {
   const fan = section(skill, "Fan out");
   expect(fan).toContain("A roster the principal names");
-  expect(fan).toContain("`opus`");
+  expect(fan).toContain("[default roster](#route-notes)");
+  const roster = section(skill, "Route notes");
+  expect(roster).toContain("The default roster pairs a general-purpose sub-agent on model `opus` with a Codex process");
+  expect(roster).toContain("`fable`");
+  expect(roster).toContain("say the roster lost its second family");
   expect(fan).toContain("codex-sandbox.ts exec --sandbox workspace-write --profile interrogate");
-  expect(fan).toContain("family");
-  expect(fan).toContain("general-purpose");
+  expect(fan).toContain("different model families");
+  expect(roster).toContain("general-purpose");
   const hosts = manifest.capabilities.network.map((entry: { host: string }) => entry.host).sort();
   expect(hosts).toEqual(["api.anthropic.com", "api.openai.com"]);
 });

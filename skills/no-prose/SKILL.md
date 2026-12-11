@@ -10,6 +10,10 @@ triggers:
 
 # No prose
 
+## Ideal result
+
+An audit leaves enforceable rules in verified code, types, lint or tests and removes redundant source prose. It retains policy and operational guards and accounts for judgment guidance using blinded evidence and the preregistered pruning rule where ablation applies. The report states what changed and what the evidence supports. Changes to principal-owned policy and whole-document retirements wait for principal approval.
+
 Audit the unstructured agent-facing text in scope, replace each enforceable rule with executable code, a type, a lint or a test, and keep only the prose that proves its value under blinded ablation.
 
 Source: ported from pstack (MIT, © 2026 Lauren Tan); upstream pin in arc-manifest.yaml.

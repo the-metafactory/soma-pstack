@@ -16,6 +16,10 @@ triggers:
 
 # Create a formal verification skill
 
+## Ideal result
+
+A project-local skill gives the next contributor one reproducible way to check a consequential property of named code. It records the correspondence to the code and sync commit, the tool, bounds, assumptions and uncovered cases. A controlled break proves the check can fail and is reverted. The handoff explains the result or counterexample, its impact and the rerun command in plain words.
+
 A test checks the cases that someone thought to write. Formal verification checks every case in a stated scope: every order of steps in a model, every input up to a bound, or every input. This skill finds the part of the repo where that matters most, verifies one property of it, and leaves a project-local skill that lets the next agent check a change against that property. Write that skill for an agent who reads it cold, mid-change, and has never seen your work. The user must be able to trust the result and act on it without learning the verification language.
 
 ## Choose the target from the code
