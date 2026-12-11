@@ -39,7 +39,7 @@ test("how's soma-skill.json carries the same binding, since Soma reads satisfies
 });
 
 test("how carries the confirmed ideal result", () => {
-  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## |$)/m.exec(skill)?.[1]?.trim();
+  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## |(?![\s\S]))/m.exec(skill)?.[1]?.trim();
   expect(ideal).toBe("An architectural explanation of the subsystem that a senior engineer new to the area can read and then work in with confidence, every claim about the code cited as `file:line`, and what could not be traced named as such.");
 });
 
