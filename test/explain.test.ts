@@ -54,6 +54,7 @@ test("explain carries none of the upstream tooling names", () => {
   for (const path of files(member)) {
     const text = readFileSync(path, "utf8");
     expect(banned.test(text), path).toBe(false);
+    expect(/\bTask\s+with\b/.test(text), path).toBe(false);
   }
 });
 
