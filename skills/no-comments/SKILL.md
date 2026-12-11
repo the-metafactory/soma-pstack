@@ -6,53 +6,47 @@ route: "Before review of a change, when a no-comments lint error fires, or when 
 
 # No comments
 
-Code says what it does; a comment that repeats it, narrates history, or explains a workaround is **meat**. This skill deletes meat, turns the comments that carry a real constraint into code, and lowers the lint baseline so the deletion sticks.
+## Ideal result
 
-Source: ported from pstack (MIT, © 2026 Lauren Tan); upstream pin in arc-manifest.yaml.
+The scoped diff keeps no comment that restates the code or that a type, test or lint could encode; every kept comment is proven to be about something we cannot change, accepted findings are fixed, and each claimed constraint is offered as an encoding.
 
-## Scope
+## Tools
 
-The caller's files. With no files named, ask for a slice; never sweep a whole repo in one PR. One slice is one file, or a few files totalling roughly 100–150 comments.
+An empty suppressions file exposes the slice's comments, with line numbers:
 
-## Steps
+```bash
+echo '{}' > "${TMPDIR:-/tmp}/empty-suppressions.json"
+bun --bun eslint <files> --suppressions-location "${TMPDIR:-/tmp}/empty-suppressions.json"
+```
 
-1. **List the slice's comments, baseline ignored.** ESLint hides suppressed violations, so point it at an empty suppressions file:
+ESLint's `-f json` supplies each reported range (`line`, `column`, `endLine`, `endColumn`). Baseline and verification commands:
 
-   ```bash
-   echo '{}' > "${TMPDIR:-/tmp}/empty-suppressions.json"
-   bun --bun eslint <files> --suppressions-location "${TMPDIR:-/tmp}/empty-suppressions.json"
-   ```
+```bash
+bun run lint --prune-suppressions
+bun run lint
+bun run test
+bunx tsc --noEmit
+git diff eslint-suppressions.json
+```
 
-   Done when you hold every `no-comments` hit for the slice, with line numbers.
+## Guards
 
-2. **Investigate emphatic claims, then sort each hit into one class.** Read the code around it first; a comment's claim is scent, not proof. Before accepting either a keep or a removal for an `IMPORTANT`, `do not remove`, `do not change wording`, or `talk to X before changing` comment (or equivalent emphatic wording, regardless of case), invoke `TraceMechanics` (`/how`) on its symbol to trace the mechanism, or `TraceIntent` (`/why`) to trace the intent and history. Record the cited findings and what they prove; the comment itself is not evidence. If no binding for the chosen capability is available on this substrate, use an independent read-only investigator for the same check and name the fallback in the report. If neither route can run, report the slice blocked rather than accepting an unchecked decision. This check precedes the defaults below. Every hit gets exactly one class:
+- Scope is the caller's files or diff; otherwise it is the diff against the base branch (default `main`), including the working tree. One slice per PR; no whole-repo sweep.
+- Each slice needs an independent comment reviewer subagent's report and verdict before the PR. The reviewer receives the scope, original comments, surrounding code and available evidence; it identifies refactor targets and may delete comments, but never edits application code. The final diff and checks need independent review by someone who neither made the application edits nor supplied the how/why findings. No reviewer or unresolved correctness or scope finding means no PR; self-review is no substitute.
+- Reject application-code edits by the comment reviewer, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat intentionally kept code as guilty. Our-code surprises remain actionable reshape flags; their explanatory comments do not come back. A keep needs proof of an external constraint we cannot change. Audit missed scoped lint and TypeScript suppressions; correctness or safety suppressions remain actionable `MUST KILL`s.
+- Restore a deletion only with an exact exception and scoped proof. An ambiguous kill stays deleted; a refuted or ambiguous keep is deleted. Revert a rejected report's edits and allow one rerun with the failure named. A second rejection fails the pass and is reported open.
+- Before accepting an emphatic claim's kill or keep (`IMPORTANT`, `do not remove`, `do not change wording`, `talk to X before changing`, or equivalent wording in any case), trace its symbol through `TraceMechanics` (`/how`) or `TraceIntent` (`/why`). Cite what the findings prove; the comment itself is not evidence. Without a capability binding, use an independent read-only investigator and disclose the fallback. Without either route, report the decision blocked.
+- Accepted fixes use the smallest root-cause change inside the slice and remove the named workaround. Trivial fixes can delete a dead path, drop a parameter or use the real API. A new shape needs an architect sketch for the accepted set and surrounding code before implementation: use `/architect`; from inside this skill, read [`architect`](../architect/SKILL.md) and follow it; otherwise use a separate design subagent. The architect supplies a sketch, not application edits. No architect route, a behaviour change or an out-of-scope shape leaves that fix's code, comment and suppression unchanged as open work. This boundary takes precedence over the deletion default. No symptom guards or wider scope.
+- Offer each claimed constraint's cheapest in-scope type, runtime assertion, test or CI lint. Encoding needs interactive approval or explicit caller pre-approval for unattended work. Existing approval in the session suffices. With approval, encode then delete; without approval, delete the comment, report the constraint unenforced and sketch any out-of-scope work. Proven external keeps remain. An assertion that adds a failure for supported input is a behaviour change and stays open.
+- Application edits preserve behaviour. All four verification commands must pass; the suppressions diff may only lower counts or remove entries. Never use `--suppress-all` to resolve a conflict or grow a rule total past `origin/main`.
+- The report gives deletion count, restorations, reruns, accepted and rejected findings with evidence, the architect sketch and fixes, encoding offers and encodings, proven keeps, unenforced constraints, reviewer identity and verdict, and open work. Changed removals or encodings need updated independent review and affected checks. Commit and PR text retain issue or node references deleted from comments.
 
-   - **meat**: narration of what the next line does, history ("we used to…", "X said…"), node or issue numbers with no lasting constraint behind them, banners, commented-out code, `TODO` with no owner. Delete.
-   - **reshape**: the comment says what the code should say itself. Rename the symbol, extract a named function or constant, or tighten a type so the comment becomes redundant, then delete it. "No await between these writes" becomes a synchronous function; a condition explained in prose becomes a named boolean. A comment that is the only thing inside a block (an empty `catch`) always reshapes: alone it would trip `no-empty`.
-   - **encode**: a constraint ("must run before X", "do not remove", "order matters", "keep in sync with Y"). First search the tests for one that fails when the constraint breaks; most constraints in a tested repo already have one, and citing it is the encoding. Only when none exists, write the cheapest check (a type, a runtime assertion, a test). Then delete the comment.
-   - **keep**: behaviour forced by something outside the repo (a git, GitHub, Bun or OS quirk) that no name or test can make obvious. When an issue or vendor doc explains it, rewrite the comment around its full URL; the lint keeps URL comments. Without a URL, leave the comment as it is and let its suppression stand.
+## Facts and gotchas
 
-   When unsure between keep and meat, it is meat. Done when every hit has a class.
+ESLint hides suppressed violations. Parallel slices collide in `eslint-suppressions.json`; after taking the base branch's version in a conflict, pruning regenerates the smaller baseline.
 
-3. **Sketch shapes, then apply.** Work from the hits classified in step 2. Fix trivial hits directly when no new shape is needed: delete a dead path, drop an unused parameter, or use the real API. If any fix needs a new shape (including every reshape-class rename, extraction or type redesign), run the architect step once for the set of hits needing a new shape and its surrounding code, before implementing: use `/architect` when available; from inside this skill, read [`architect`](../architect/SKILL.md) and follow it, since a command-only skill cannot be invoked from here; otherwise a separate design subagent. Ask for the smallest in-scope root-cause sketch, not application-code edits; stop at the sketch, then implement it here. Record the sketch and remove the workaround it replaces. Do not turn a shape problem into a keep or add an explanatory comment instead. If no architect route is available, or its sketch needs a behaviour change or work outside the slice, leave that fix open and report the boundary. Leave its code, comment and suppression unchanged as open work, not an external-constraint keep; this deferral takes precedence over the meat default.
+Narration, history, banners, commented-out code and ownerless TODOs are meat. A comment alone inside an otherwise empty block needs a reshape because deleting it can trip `no-empty`. Names, extractions and types can make our-code surprises explicit. Existing tests that fail when a constraint breaks already encode it; cite them rather than duplicating them. A URL can explain an external constraint and is kept by the lint.
 
-   Edits stay behaviour-preserving: deletions, renames, extractions, types, new tests, and assertions of already-required invariants only. An assertion that could introduce a new failure for supported input stays open as a behaviour change. Do the in-scope reshapes first and commit them, then delete the meat and encoded comments from ESLint's reported ranges (`-f json` gives line, column, endLine, endColumn), last hit first so earlier positions stay valid, dropping lines left blank.
+Port provenance and adaptation decisions are in [references/port.md](references/port.md).
 
-4. **Lower the baseline, then prove it green:**
-
-   ```bash
-   bun run lint --prune-suppressions
-   bun run lint
-   bun run test
-   bunx tsc --noEmit
-   ```
-
-   Done when all four pass and `git diff eslint-suppressions.json` shows only lower counts or removed entries.
-
-5. **Get an independent reviewer subagent's verdict for every slice, before the PR.** Give a reviewer that did not make the edits or supply the how/why findings the exact scope, original comments, final diff, classifications, how/why findings, architect sketch if any, and check output. Ask it to check each removal against the surrounding code and evidence, spot missed scoped lint or TypeScript suppressions, challenge unsupported keeps, and flag behaviour changes or scope escapes. The reviewer inspects and reports; it does not edit application code. Save its verdict and findings. Inspect the report yourself: fix accepted findings and explain dismissals with concrete evidence. After a changed removal or encoding, have the reviewer check the updated diff and rerun affected checks. An unavailable reviewer or unresolved correctness/scope finding means no PR; self-review is not a substitute.
-
-6. **Report**, in the PR body: hits per class, each how/why-checked comment and its evidence, the architect sketch and resulting fixes, each encoding with the test or type that now enforces it, each keep with its reason, the independent reviewer's identity and verdict, and open work. The commit and PR carry any issue or node references the deleted comments held, so `git blame` still leads to them.
-
-## Conflicts
-
-Parallel slices collide in `eslint-suppressions.json`. On a rebase conflict there, take the base branch's version of the file, finish the rebase, and rerun `bun run lint --prune-suppressions`. Never resolve it with `--suppress-all`; the suppressions guard fails any rule total that grows past `origin/main`.
+Source: ported from pstack `pstack/skills/no-comments/SKILL.md` at commit b5e70a6cd5086d029e369b7c46c1852b396912a5 (MIT, © 2026 Lauren Tan); notice in [../../NOTICE.md](../../NOTICE.md).
