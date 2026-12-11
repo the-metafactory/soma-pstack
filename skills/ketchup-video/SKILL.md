@@ -10,6 +10,10 @@ triggers:
 
 # Ketchup video
 
+## Ideal result
+
+A short, silent, subtitled video shows the verified changes since the principal's preceding message with readable slides and measured holds. The reply gives the playable artifact and its path, remaining assistant work, and the principal's coded decisions with evidence and risks. Rendering writes only temporary artifacts. A render failure is disclosed and the decisions are still delivered in text.
+
 Follow [`ketchup`](../ketchup/SKILL.md), but show what happened in a short subtitled video instead of its summary and visuals. Its window starts at the last message the principal wrote before `/ketchup-video`, not before any earlier `/ketchup` or `cup`. Writing and rendering the video is the one exception to its read-only rule: write it to a fresh directory under the temp dir, never inside the repository.
 
 The reply is ketchup's opening sentence, the video's absolute path with the command that opens it (`open <path>` on macOS), one line naming any work left that you can do yourself, and the action items with their `D` codes. A terminal cannot play a video inline; where the surface can embed or attach one, do that and keep the path. When the video shows a call's options, call each option by the name the video gives it. If the render fails, say so in one line and give only the calls.

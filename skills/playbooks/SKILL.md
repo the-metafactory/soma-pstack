@@ -6,6 +6,10 @@ disable-model-invocation: true
 
 # Playbooks
 
+## Ideal result
+
+The run follows the card that fits its task shape, including the card's deliverable, criteria, guards and reply. Algorithm runs apply the mode and tier before selecting the card. A change of task shape is recorded, and a run with no matching card records that fact.
+
 A playbook card is the contract for one task shape: what you own, the criteria, the anti-criteria, the guards and the reply. Cards apply in every mode: `soma install` projects this index into each substrate's always-loaded rules, so a NATIVE turn routes to a card too. Route in this order:
 
 1. In an Algorithm run, mode and effort tier first, from the classifier (`algorithm classify`; the Effort tier section of `the-algorithm/references/algorithm.md` for overrides).

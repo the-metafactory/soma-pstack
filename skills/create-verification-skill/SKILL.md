@@ -11,6 +11,10 @@ triggers:
 
 # Create a verification skill
 
+## Ideal result
+
+A project-local skill starts, checks, drives and cleans up the real app with reproducible commands and a feature map grounded in the principal-facing surface. Each mapped feature has a journey and an observable success condition. One journey has been exercised end to end, with evidence of its action, resulting state and relevant side effects still present after cleanup. The handoff identifies setup and coverage limits.
+
 Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, capture evidence. This skill generates that as a project-local skill, `verify-<app>`, tailored to the repo. Write it for the next agent, not a human: it will be read cold, mid-task, by an agent that has never seen the app.
 
 **Where it goes.** The project's skill directory for the active substrate: `<repo>/.claude/skills/verify-<app>/` for Claude Code, `<repo>/.agents/skills/verify-<app>/` for substrates that read that path. If the repo already has a project skill directory, use it. The skill body stays substrate-neutral: shell commands and file paths, no tool-call syntax.
