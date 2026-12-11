@@ -41,7 +41,8 @@ test("blast-radius states the ideal result confirmed in S18-pre", () => {
   const ideal = skill.split("## Ideal result\n\n")[1]?.split("\n\n")[0];
   expect(ideal).toBe("A list of what the change could break outside its diff, each risk with its chance and cost and a real `file:line`, the risks checked and cleared listed apart, and the one or two facts the change's safety rests on proven by running real code, with the level of proof each reached stated.");
   const port = readFileSync(join(member, "references/port.md"), "utf8");
-  expect(port).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
+  const resolutionTarget = port.match(/\[S18-pre resolution\]\(([^)]*)\)/)?.[1];
+  expect(resolutionTarget, "references/port.md -> S18-pre resolution").toBe("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
 });
 
 test("blast-radius member links resolve", () => {
