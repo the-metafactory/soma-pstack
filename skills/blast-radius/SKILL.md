@@ -7,39 +7,39 @@ route: "Before merging or shipping a change whose effects can reach past its dif
 
 # Blast radius
 
-Find breakage a caller search cannot show. A convincing writeup is not proof: identify the one or two facts the change is safe because of and spend the effort proving those.
+## Ideal result
 
-## Evidence ladder
+A list of what the change could break outside its diff, each risk with its chance and cost and a real `file:line`, the risks checked and cleared listed apart, and the one or two facts the change's safety rests on proven by running real code, with the level of proof each reached stated.
 
-For **each** fact the change's safety depends on, climb as far as is cheap and report where you stopped. Keep additional dependencies visible even when one or two facts clear most risks.
+### Assessment
+
+- **What it does:** the change, base/head revisions and non-obvious effects. Found intent is separate from inference; PR verification claims are not independently produced evidence.
+- **The facts it is safe because of:** the decisive one or two facts first, with the concrete failure if false. Every safety dependency appears as `Fact | Rung reached (1–5) | Evidence | Why stopped / remaining gap`, including revision-qualified source pointers and command/output artifacts. Rung 3 includes the bounded failure walk; rungs 4–5 include actual relevant output.
+- **Risks:** each confirmed failure or unresolved dependency has a failure mechanism, real `file:line`, likelihood with its basis, impact and cheapest discriminating check. Checked-and-cleared risks are listed separately with the evidence and the path exercised.
+- **Before merge:** the cheapest remaining check or app reproduction, including the script used. For a merged PR these are retrospective follow-ups, not new merge gates.
+
+The assessment covers the boundaries the change actually crosses, including what a caller search misses: the called library's source at its locked version and local patches; JSON/API responses, database columns, wire formats and other languages reading the bytes; feature flags and code several hops downstream; microtasks, mount/unmount, teardown and framework scheduling. Relevant boundaries, checked boundaries and unknowns are explicit. A long list of speculative failures does not substitute for proof of the decisive facts.
+
+## Guards
+
+### Evidence ladder
+
+For each fact the change's safety depends on, report the highest rung reached and why it stopped. Continue while the next check is cheap; an impractical rung needs its concrete cost, missing prerequisite or permission and cheapest next probe.
 
 | Rung | Evidence reached | What qualifies |
 | --- | --- | --- |
-| 1 | You said so | An assertion only. Worthless on its own; mark it unproven. |
+| 1 | You said so | An assertion only; mark it unproven. |
 | 2 | You pointed at the line | A real `file:line` at the inspected revision, including the library's own source where relevant. |
-| 3 | You showed the bad case cannot happen | Walk the failure step by step and show exactly where it becomes unreachable, with cited premises and explicit bounds. |
+| 3 | You showed the bad case cannot happen | A failure walk showing exactly where it becomes unreachable, with cited premises and explicit bounds. |
 | 4 | You ran it | A script or test calling the real code, with an assertion that fails if the fact is wrong. Save the command, exit status and actual output. |
-| 5 | You reproduced it in the running app | Exercise the affected application path; save the revision, setup, actions and observed result or trace. |
+| 5 | You reproduced it in the running app | The affected application path exercised, with the revision, setup, actions and observed result or trace saved. |
 
-A higher number does not erase a coverage gap. A script that imports a library but never exercises the disputed behavior is not rung 4. A passing unit test is not an app reproduction. Do not turn a search with no matches into proof of absence beyond the searched scope.
+A higher rung does not erase a coverage gap. Importing a library without exercising the disputed behavior is not rung 4; a passing unit test is not an app reproduction. The real implementation, rather than a reimplementation or a mock of the disputed behavior, is the evidence. A small script can import the same locked library the app ships and call the exact function in question. Where cheap, a base-revision failure or controlled counterexample shows the check detects the bad case.
 
-## Steps
+Do not invent callers, APIs, numerical odds or successful runs. A search with no matches is bounded to its searched scope. Unknown is acceptable; unsupported facts stay unproven. Do not average rungs into a confidence score or label the whole change proven while a dependency is unproven.
 
-1. **Read the change.** Inspect the diff and the symbols it adds, changes or deletes, including behavior the diff does not spell out. Resolve the base and head commits; for a PR, read its metadata, commits and discussion using available read-only tools. Separate found intent from inference. Do not treat the PR's own verification claims as evidence you produced.
-2. **Find the decisive facts.** State the one or two facts that clear most plausible failures if true. For each, name the concrete failure if false. Keep other safety dependencies in the evidence list rather than hiding them in prose.
-3. **Look where grep stops.** Follow the relevant boundaries: read the called library's source at the locked version and any local patch; check JSON/API responses, database columns, wire formats and other languages reading the bytes; trace feature flags and code several hops downstream. Work out when things run: microtasks, mount/unmount, teardown and framework scheduling. Investigate the boundaries the change actually crosses; say which are relevant, which you checked and which remain unknown.
-4. **Assess the risks honestly.** Keep confirmed risks separate from checked-and-cleared ones. For each retained risk, give the failure mechanism, real `file:line`, likelihood with its basis, impact and cheapest discriminating check. Do not invent callers, APIs or numerical odds. Unknown is an acceptable result.
-5. **Prove the facts.** For each safety dependency, climb the ladder while the next check is cheap. Rung 4 is often one small script importing the same locked library the app ships and calling the exact function in question. Exercise the real implementation, not a reimplementation or a mock of the disputed behavior. Where cheap, show the check detects the bad case on the base revision or a controlled counterexample. Run on an isolated fixture or disposable app state; inspection does not authorize deployment or production mutation. If a rung is impractical, name the concrete cost, missing prerequisite or permission and the cheapest next probe. Mark an unsupported fact unproven; never invent a successful run.
-6. **Get independent coverage for a wide change.** When the change is big or crosses many boundaries, ask multiple available models the same scoped question through authorized review tools and reconcile their evidence. If unavailable, report the missing coverage. Keep speculation separate from supported findings; model agreement does not advance a fact's rung.
+For a big change or one crossing many boundaries, independent coverage from multiple available models through authorized review tools is reconciled by evidence. Missing coverage is reported. Speculation stays separate from supported findings; model agreement does not advance a fact's rung.
 
-## What to hand back
+Execution uses isolated fixtures or disposable app state. Inspection does not authorize deployment or production mutation. Use available read-only tools for PR metadata, commits and discussion. Write in plain prose and strip private material before sharing. The assessment does not approve a merge.
 
-- **What it does:** the change, base/head revisions and non-obvious effects.
-- **The facts it is safe because of:** name the decisive one or two first. List **every** safety dependency as `Fact | Rung reached (1–5) | Evidence | Why stopped / remaining gap`. Include revision-qualified `file:line` pointers and saved command/output artifacts. For rung 3, include the bounded failure walk. For rungs 4–5, paste the actual relevant output. Do not average rungs into a confidence score or label the whole change proven when a dependency is unproven.
-- **Risks:** confirmed failures and unresolved dependencies, each with likelihood, impact and a check.
-- **Cleared:** what was checked and the evidence that cleared it, bounded to the path exercised.
-- **Before merge:** the cheapest remaining test or app reproduction, including the script used. For a merged PR, label these retrospective follow-ups, not new merge gates.
-
-Use plain prose and strip private material before sharing. This skill produces an assessment; it does not approve a merge.
-
-Source: ported from pstack (MIT, © 2026 Lauren Tan); upstream pin in [arc-manifest.yaml](arc-manifest.yaml), notice in [../../NOTICE.md](../../NOTICE.md). Soma adaptations: portable PR/reviewer lookup, explicit per-fact stop reasons and bounded execution evidence; upstream's explicit-invocation key is retained for Claude Code, with Codex policy in [agents/openai.yaml](agents/openai.yaml). Decision source: [soma#1085](https://github.com/the-metafactory/soma/issues/1085), moved to pack node #6.
+Source: ported from pstack (MIT, © 2026 Lauren Tan); upstream pin in [arc-manifest.yaml](arc-manifest.yaml), notice in [../../NOTICE.md](../../NOTICE.md). Adaptations and upstream inventory: [references/port.md](references/port.md). Explicit-invocation policy: [agents/openai.yaml](agents/openai.yaml).
