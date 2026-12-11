@@ -20,11 +20,13 @@ An explicit `/figure-it-out` is the principal's call, and it wins. Still check t
 
 ## Route notes
 
+This is an optional route. Follow it, shorten it, or replace it with another workflow that meets the ideal result and respects the guards.
+
 When the task matches no playbook card, design one. The deliverable before any code is the workflow itself: a sequence of phases that scales rigor to the task, runs the scientific method, and leaves a decision trail the principal can audit after stepping away.
 
 ### Start
 
-Open a todo list whose first item is to read the principles index, `the-algorithm/references/principles.md` under the Soma skills directory, and `principles.local.md` beside it when it exists. Read each principle's file before you apply it. Then add the phases below as todos.
+If you use this route, open a todo list whose first item is to read the principles index, `the-algorithm/references/principles.md` under the Soma skills directory, and `principles.local.md` beside it when it exists. Read each principle's file before you apply it. Then add the phases you choose as todos.
 
 ### Phase A: Frame
 

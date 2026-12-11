@@ -149,7 +149,7 @@ test("figure-it-out files carry no host-specific surface", () => {
 
 test("figure-it-out ends with a one-line source note naming the file and commit", () => {
   const last = skill.trimEnd().split("\n").pop()!;
-  expect(last).toStartWith("Source: ported from pstack `pstack/skills/figure-it-out/SKILL.md` at commit b5e70a6cd5086d029e369b7c46c1852b396912a5");
+  expect(last).toStartWith(`Source: ported from pstack \`pstack/skills/figure-it-out/SKILL.md\` at commit ${manifest.upstream.commit}`);
 });
 
 test("the probe framed a falsifiable predicate and a rigor level before the first unit", () => {
