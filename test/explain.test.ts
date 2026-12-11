@@ -50,7 +50,7 @@ test("explain names the missing skill and marks a direct read", () => {
 });
 
 test("explain carries none of the upstream tooling names", () => {
-  const banned = /~\/\.cursor|\.cursor\/skills|Task\s*(?:\(|with\b)[^\n]*(?:subagent_type|readonly)|subagent_type|generalPurpose|\breadonly\b|pstack-models\.mdc|poteto-mode|unslop|mcps\//i;
+  const banned = /~\/\.cursor|\.cursor\/skills|\bTask\s*\(|Task\s*(?:\(|with\b)[^\n]*(?:subagent_type|readonly)|subagent_type|generalPurpose|\breadonly\b|pstack-models\.mdc|poteto-mode|unslop|mcps\//i;
   for (const path of files(member)) {
     const text = readFileSync(path, "utf8");
     expect(banned.test(text), path).toBe(false);
