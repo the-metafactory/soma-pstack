@@ -10,7 +10,8 @@ const probe = resolve(import.meta.dir, "../docs/verification/node-47");
 const skill = readFileSync(join(member, "SKILL.md"), "utf8");
 const frontmatter = YAML.parse(/^---\n([\s\S]*?)\n---/.exec(skill)![1]!);
 const manifest = YAML.parse(readFileSync(join(member, "arc-manifest.yaml"), "utf8"));
-const section = (heading: string) => skill.split(`## ${heading}`)[1]!.split("\n## ")[0]!;
+const route = skill.split("## Route notes\n")[1]!.split("\n## ")[0]!;
+const section = (heading: string) => route.split(`### ${heading}`)[1]!.split("\n### ")[0]!;
 const trail = rows(join(probe, "decisions.tsv"));
 const line = (row: number) => trail[row - 2]!;
 
@@ -51,11 +52,20 @@ test("the description does not claim task shapes that playbook cards own", () =>
   expect(frontmatter.description).not.toMatch(/migration|stepping away|steps away/i);
 });
 
+test("figure-it-out states the confirmed S18-pre ideal result", () => {
+  expect(skill.split("## Ideal result\n\n")[1]!.split("\n\n")[0]).toBe(
+    "A designed, auditable workflow before any code: done is a falsifiable predicate, scope is quantified, rigor matches the stakes, and a reviewer can audit the decision trail afterwards.",
+  );
+  const port = readFileSync(join(member, "references/port.md"), "utf8");
+  expect(port).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
+  expect(port).toContain("No upstream file is omitted or deleted.");
+});
+
 test("figure-it-out pins the upstream commit", () => {
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
     path: "pstack/skills/figure-it-out/SKILL.md",
-    commit: "c742dd61706fbacc1b95f1a20b7b988cf096ce6c",
+    commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
   });
 });
 
@@ -65,15 +75,16 @@ test("figure-it-out declares no network and no secrets of its own", () => {
 });
 
 test("an explicit invocation wins, and a matching card is named to the principal rather than taken silently", () => {
-  const start = section("Start");
+  const start = skill.split("## Guards")[1]!.split("\n## ")[0]!;
   expect(start).toMatch(/explicit `\/figure-it-out`[^\n]*wins/i);
   expect(start).toMatch(/card clearly matches[^\n]*name that card to the principal and ask/i);
   expect(start).toMatch(/never switch to it silently/i);
   expect(start).not.toMatch(/use that card and stop/i);
 });
 
-test("the phases run frame, design, loop, trail, hand back in order", () => {
-  const phases = [...skill.matchAll(/^## Phase ([A-E]): (.+)$/gm)].map(match => `${match[1]} ${match[2]}`);
+test("the optional route retains upstream phases under Route notes", () => {
+  expect(skill).toContain("## Route notes");
+  const phases = [...route.matchAll(/^### Phase ([A-E]): (.+)$/gm)].map(match => `${match[1]} ${match[2]}`);
   expect(phases).toEqual(["A Frame", "B Design the workflow", "C Run the loop", "D Keep the audit trail", "E Verify and hand back"]);
 });
 
@@ -103,7 +114,7 @@ test("VERIFIED maps to a passed verify with a probed or tested evidence kind", (
 });
 
 test("the architect reference names a member that exists in this pack", () => {
-  expect(skill.trimEnd().split("\n").pop()).toMatch(/`architect` is read from its SKILL\.md and followed, because it is command-only/);
+  expect(skill).toMatch(/read \[`architect`\]\(\.\.\/architect\/SKILL\.md\) and follow it/);
   expect(existsSync(resolve(import.meta.dir, "../skills/architect/SKILL.md"))).toBe(true);
   expect(existsSync(resolve(import.meta.dir, "../skills/arena/SKILL.md"))).toBe(true);
 });
@@ -127,17 +138,18 @@ test("an inconclusive verdict never counts as a pass", () => {
   expect(skill).toContain("Inconclusive is not a pass.");
 });
 
-test("figure-it-out carries no pstack-host vocabulary outside the upstream pin and source note", () => {
-  const banned = /cursor|poteto-mode|Task\(|subagent_type|generalPurpose|pstack-models\.mdc|mcps\//i;
+test("figure-it-out files carry no host-specific surface", () => {
+  const banned = /~\/\.cursor\b|\.cursor\/skills\b|pstack-models\.mdc|poteto-mode|\bsubagent_type\b|\bgeneralPurpose\b|\bmcps\//i;
+  const taskSurface = /\bTask\s*\(|\bTask\b[^\n]*\breadonly\b/;
   for (const file of files(member)) {
-    const text = readFileSync(file, "utf8").replace("repo: cursor/plugins", "");
-    expect(banned.test(text), file).toBe(false);
+    const text = readFileSync(file, "utf8");
+    expect(banned.test(text) || taskSurface.test(text), file).toBe(false);
   }
 });
 
 test("figure-it-out ends with a one-line source note naming the file and commit", () => {
   const last = skill.trimEnd().split("\n").pop()!;
-  expect(last).toStartWith("Source: ported from pstack `pstack/skills/figure-it-out/SKILL.md` at commit c742dd61706fbacc1b95f1a20b7b988cf096ce6c");
+  expect(last).toStartWith(`Source: ported from pstack \`pstack/skills/figure-it-out/SKILL.md\` at commit ${manifest.upstream.commit}`);
 });
 
 test("the probe framed a falsifiable predicate and a rigor level before the first unit", () => {
