@@ -11,7 +11,7 @@ author:
 upstream:
   repo: cursor/plugins
   path: pstack/skills/teach/SKILL.md
-  commit: c742dd61706fbacc1b95f1a20b7b988cf096ce6c
+  commit: b5e70a6cd5086d029e369b7c46c1852b396912a5
 capabilities:
   filesystem:
     read:
