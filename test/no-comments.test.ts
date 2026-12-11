@@ -24,7 +24,7 @@ test("no-comments retains Soma routing and the description of its supported use"
   expect(frontmatter).not.toHaveProperty("disable-model-invocation");
 });
 
-test("no-comments pins the complete upstream member at b5e70a6", () => {
+test("no-comments pins upstream at b5e70a6 and cites the confirmed resolution", () => {
   expect(manifest).toMatchObject({
     upstream: {
       repo: "cursor/plugins",
@@ -33,12 +33,17 @@ test("no-comments pins the complete upstream member at b5e70a6", () => {
     },
   });
   const port = readFileSync(join(member, "references/port.md"), "utf8");
-  expect(port).toContain("No upstream file is omitted");
   expect(port).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
 });
 
+test("no-comments contains the upstream file inventory at b5e70a6", () => {
+  const upstreamFiles = ["SKILL.md"];
+  const present = files(member).map(file => relative(member, file));
+  for (const file of upstreamFiles) expect(present, file).toContain(file);
+});
+
 test("no-comments carries the principal's confirmed ideal result", () => {
-  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## |$)/m.exec(skill)?.[1]?.trim();
+  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## |(?![\s\S]))/m.exec(skill)?.[1]?.trim();
   expect(ideal).toBe("The scoped diff keeps no comment that restates the code or that a type, test or lint could encode; every kept comment is proven to be about something we cannot change, accepted findings are fixed, and each claimed constraint is offered as an encoding.");
 });
 
