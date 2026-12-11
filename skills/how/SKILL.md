@@ -22,45 +22,34 @@ triggers:
 
 # How
 
-Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
+## Ideal result
 
-Every spawn is a read-only sub-agent: it may read, search and run read-only commands, and it never edits, writes or files anything. Spawn each explorer with model `haiku` and every explainer with model `opus`. If the sub-agent tool rejects a model, use the closest valid model of the same tier from its error message and say so. With no sub-agent mechanism, run the same prompts one after another in this conversation and disclose that fallback.
+An architectural explanation of the subsystem that a senior engineer new to the area can read and then work in with confidence, every claim about the code cited as `file:line`, and what could not be traced named as such.
 
-Cite every claim about the code as `file:line`, and read the cited line before you cite it. A claim you could not trace is not a finding; it goes under Gotchas or Open Questions.
+## Route notes
 
-Paste this paragraph and the two sections at the end of this file ("When the subject is not there", "Where a trace stopped") into every explorer and explainer prompt you build; the reference templates do not carry them.
+Explore the codebase to answer "how does X work?" questions. If the scope is ambiguous, state your interpretation and explore. The user can redirect.
 
-## 1. Assess complexity
+Spawn one read-only subagent that explores and explains in one pass. Give it the user's question, the Guards below, and this brief:
 
-If the scope is ambiguous, state your interpretation and explore. The user can redirect.
+> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 
-- **Simple** (a single module, a small utility, a narrow question such as "how does function X work"): no explorers. Spawn one explainer that explores and explains in one pass, built from `references/explainer-prompt.md` without the explorer-findings section; tell it there are no explorers, so it traces the code itself and skips the reconcile instruction. Go to step 4.
-- **Complex** (a subsystem spanning multiple files or services, a cross-cutting feature, a full architectural overview): go to step 2.
+Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
 
-When in doubt, take the simple path.
+With no subagent mechanism, explore and explain in this conversation and disclose that fallback.
 
-## 2. Explore (complex only)
+## Guards
 
-Decompose the question into 2 to 4 angles, each a distinct slice of the subsystem. Spawn all explorers in a single message, each with `references/explorer-prompt.md` and its angle filled in.
+The investigation is read-only. The subagent may read, search and run read-only commands. It never edits, writes or files anything.
 
-## 3. Synthesize (complex only)
+Cite every claim about the code as `file:line`, and read the cited line before you cite it. A claim you could not trace is not a finding.
 
-Once all explorers have returned, spawn one explainer with `references/explainer-prompt.md` and every explorer's findings filled in.
+If a search does not find the named subsystem, command or file, state your interpretation, say that nothing was found and what you searched, and stop. Do not infer a flow from the name, similar code or memory. Offer the nearest real candidates you found, labeled as candidates.
 
-## 4. Present
+Name each place a trace stopped, such as unresolved dynamic dispatch or code outside the repository, under Gotchas, with the last `file:line` reached.
 
-Present the explainer's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
+## Facts and gotchas
 
-## Output format
+Port details and file accounting: [references/port.md](references/port.md).
 
-The explanation uses the sections defined in `references/explainer-prompt.md`, dropping any that do not apply: Overview, Key Concepts, How It Works, Where Things Live, Gotchas.
-
-## When the subject is not there
-
-If the question names a subsystem, command or file that a search of the repository does not find, state your interpretation of the question, say that nothing was found and what you searched, and stop. Do not infer a flow from the name, from similar code or from memory. Offer the nearest real candidates you did find, labeled as candidates.
-
-## Where a trace stopped
-
-An explanation that stops short says so. Put each place a trace stopped (an explorer's Open Questions, a dynamic dispatch you could not resolve, code outside the repository) under Gotchas, naming the last `file:line` reached.
-
-Source: ported from pstack `pstack/skills/how/SKILL.md` at commit c742dd61706fbacc1b95f1a20b7b988cf096ce6c (MIT, © 2026 Lauren Tan); pin in arc-manifest.yaml.
+Source: ported from pstack `pstack/skills/how/SKILL.md` at commit b5e70a6cd5086d029e369b7c46c1852b396912a5 (MIT, © 2026 Lauren Tan); pin in arc-manifest.yaml.

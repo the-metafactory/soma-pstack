@@ -27,7 +27,7 @@ test("how binds TraceMechanics and pins the upstream commit", () => {
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
     path: "pstack/skills/how/",
-    commit: "c742dd61706fbacc1b95f1a20b7b988cf096ce6c",
+    commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
   });
 });
 
@@ -38,31 +38,22 @@ test("how's soma-skill.json carries the same binding, since Soma reads satisfies
   expect(somaSkill.algorithmCapability.satisfies).toEqual(manifest.algorithmCapability.satisfies);
 });
 
-test("how spawns explorers on haiku and the explainer on opus", () => {
-  expect(skill).toContain("each explorer with model `haiku`");
-  expect(skill).toContain("every explainer with model `opus`");
-});
-
-test("how keeps upstream's output sections verbatim", () => {
-  const explorer = readFileSync(join(member, "references/explorer-prompt.md"), "utf8");
-  const explainer = readFileSync(join(member, "references/explainer-prompt.md"), "utf8");
-  for (const heading of ["Components Found", "Flow", "Files Read", "Boundaries", "Non-Obvious Things", "Open Questions"]) {
-    expect(explorer).toContain(`### ${heading}\n`);
-  }
-  for (const heading of ["Overview", "Key Concepts", "How It Works", "Where Things Live", "Gotchas"]) {
-    expect(explainer).toContain(`### ${heading}\n`);
-  }
+test("how carries the confirmed ideal result", () => {
+  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## |(?![\s\S]))/m.exec(skill)?.[1]?.trim();
+  expect(ideal).toBe("An architectural explanation of the subsystem that a senior engineer new to the area can read and then work in with confidence, every claim about the code cited as `file:line`, and what could not be traced named as such.");
 });
 
 test("how carries no pstack-host vocabulary outside the upstream pin", () => {
   const banned = /cursor|Task\(|subagent_type|generalPurpose|readonly|pstack-models\.mdc|poteto-mode|unslop|mcps\//i;
   for (const file of files(member)) {
-    const text = readFileSync(file, "utf8").replace("repo: cursor/plugins", "");
+    const text = readFileSync(file, "utf8")
+      .replace(/^  repo: cursor\/plugins$/gm, "")
+      .replace(/^Source: `cursor\/plugins`,/gm, "Source:");
     expect(banned.test(text), file).toBe(false);
   }
 });
 
 test("how ends with a one-line source note naming the file and commit", () => {
   const last = skill.trimEnd().split("\n").pop()!;
-  expect(last).toStartWith("Source: ported from pstack `pstack/skills/how/SKILL.md` at commit c742dd61706fbacc1b95f1a20b7b988cf096ce6c");
+  expect(last).toStartWith("Source: ported from pstack `pstack/skills/how/SKILL.md` at commit b5e70a6cd5086d029e369b7c46c1852b396912a5");
 });
