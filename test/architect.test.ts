@@ -27,6 +27,11 @@ test("architect retains its explicit invocation metadata", () => {
   ]);
 });
 
+test.each(["no-comments", "figure-it-out"])("%s links architect's explicit invocation contract", caller => {
+  const text = readFileSync(resolve(member, "..", caller, "SKILL.md"), "utf8");
+  expect(text, caller).toContain("[`architect`](../architect/SKILL.md) and follow it");
+});
+
 test("architect pins upstream and accounts for its retired references", () => {
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
@@ -54,14 +59,14 @@ test("every relative link in the member resolves", () => {
   }
 });
 
-function cursorSurfaces(text: string): boolean {
-  return /~\/\.cursor\b|\.cursor\/skills\b|pstack-models\.mdc\b|poteto-mode\b|\bgeneralPurpose\b|\bmcps\//i.test(text)
+function nonPortableContent(text: string): boolean {
+  return /~\/\.cursor\b|\.cursor\/skills\b|pstack-models\.mdc\b|poteto-mode\b|\bgeneralPurpose\b|\bmcps\/|\bgrok-|claude-opus|principle skill|fix-root-causes|prove-it-works/i.test(text)
     || (/\bTask\b/.test(text) && /\b(?:subagent_type|readonly)\b/.test(text));
 }
 
-test("architect rejects Cursor-only surfaces in every member file", () => {
+test("architect rejects Cursor-only surfaces, model names and unported principles in every member file", () => {
   for (const file of files(member)) {
-    expect(cursorSurfaces(readFileSync(file, "utf8")), relative(member, file)).toBe(false);
+    expect(nonPortableContent(readFileSync(file, "utf8")), relative(member, file)).toBe(false);
   }
 });
 
@@ -74,6 +79,11 @@ test.each([
   'Task({ readonly: true })',
   "generalPurpose",
   "mcps/example/tool.json",
+  "grok-4",
+  "claude-opus-5-5",
+  "principle skill",
+  "fix-root-causes",
+  "prove-it-works",
 ])("portability check detects %s", text => {
-  expect(cursorSurfaces(text)).toBe(true);
+  expect(nonPortableContent(text)).toBe(true);
 });
