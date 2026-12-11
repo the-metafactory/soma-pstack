@@ -158,12 +158,14 @@ const GUARDS: Record<string, string[]> = {
     "otherwise revert it",
   ],
   "session-pickup.md": ["A prior self-report is not proof."],
-  // The verdict, patch-id, CI, bottom-up and read-back guards moved into
-  // `soma ship merge` (soma#1210, S13); the card keeps what the verb cannot judge.
+  // The verdict, patch-id, CI and read-back guards moved into `soma ship merge`
+  // (soma#1210, S13). Its base-branch check refuses a PR stacked on an unmerged
+  // parent, which keeps the bottom-up order. The card keeps what the verb cannot judge.
   "shipping.md": [
     "Merge only with `soma ship merge <pr>`.",
     "a `merge` grant in the permissions table",
     "Without it, stop at merge-ready and report.",
+    "Green CI alone is not a verdict.",
     "touches security, auth, secrets, data deletion or a migration",
     "Change nothing else in the stack while it lands",
     "diagnose a stalled merge before you touch it",
@@ -178,7 +180,7 @@ test("every card's guards from before the move are still under its Guards", () =
 
 test("the shipping card leaves the merge preconditions to soma ship merge", () => {
   const text = readCard("shipping.md");
-  for (const step of ["patch-id", "gh pr view", "bottom-up", "--force-with-lease"]) expect(text, step).not.toContain(step);
+  for (const step of ["patch-id", "gh pr view", "--force-with-lease"]) expect(text, step).not.toContain(step);
   expect(text).not.toContain("gh pr merge <");
   expect(sectionOf(text, "Reply")).toMatch(/What landed, each PR's verdict and the head it covered.*where the run stopped/);
 });
