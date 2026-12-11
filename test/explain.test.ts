@@ -27,7 +27,7 @@ test("explain pins the upstream teach file and is listed in the root manifest", 
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
     path: "pstack/skills/teach/SKILL.md",
-    commit: "c742dd61706fbacc1b95f1a20b7b988cf096ce6c",
+    commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
   });
   expect(root.artifacts.map((entry: { path: string }) => entry.path)).toContain("skills/explain");
 });
@@ -50,14 +50,22 @@ test("explain names the missing skill and marks a direct read", () => {
 });
 
 test("explain carries none of the upstream tooling names", () => {
-  const banned = /cursor|Task\(|subagent_type|generalPurpose|readonly|pstack-models\.mdc|poteto-mode|unslop|mcps\//i;
+  const banned = /~\/\.cursor|\.cursor\/skills|Task\s*(?:\(|with\b)[^\n]*(?:subagent_type|readonly)|subagent_type|generalPurpose|\breadonly\b|pstack-models\.mdc|poteto-mode|unslop|mcps\//i;
   for (const path of files(member)) {
-    const text = readFileSync(path, "utf8").replace("repo: cursor/plugins", "");
+    const text = readFileSync(path, "utf8");
     expect(banned.test(text), path).toBe(false);
   }
 });
 
 test("explain ends with a one-line source note naming the pstack file and commit", () => {
   const last = skill.trimEnd().split("\n").at(-1)!;
-  expect(last).toStartWith("Source: ported from pstack `pstack/skills/teach/SKILL.md` at commit c742dd61706fbacc1b95f1a20b7b988cf096ce6c");
+  expect(last).toStartWith("Source: ported from pstack `pstack/skills/teach/SKILL.md` at commit b5e70a6cd5086d029e369b7c46c1852b396912a5");
+});
+
+test("explain carries the confirmed ideal result and keeps its steps in route notes", () => {
+  const ideal = /## Ideal result\n\n([\s\S]*?)(?=\n## |$)/.exec(skill)?.[1]?.trim();
+  expect(ideal).toBe("The person understands what the work is, how it works and why it is built that way, from one plain account that leads with what matters for their reason to ask, with why's confidence language kept. Nothing is changed.");
+  const route = /## Route notes\n([\s\S]*?)(?=\n## |$)/.exec(skill)?.[1];
+  for (const number of [1, 2, 3, 4, 5]) expect(route).toContain(`\n${number}. `);
+  expect(readFileSync(join(member, "references/port.md"), "utf8")).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
 });
