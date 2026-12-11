@@ -1,34 +1,31 @@
 # Playbook: Shipping
 
-**Task shape:** landing reviewed PRs, one PR or a stack, under a grant to merge after Sage review.
+**Task shape:** landing reviewed PRs under a grant to merge after Sage review.
 
 ## You own
 
-What lands. Only a head that Sage reviewed, with green checks, merges, and only bottom-up.
+What lands, and the call to escalate instead of merging. `soma ship merge` checks the merge preconditions; you supply the judgment it cannot.
 
 ## Criteria
 
-- C1: Every merged PR has a passing Sage verdict whose patch-id matches the merged head (probe: the verdict SHA and `git patch-id` at both).
-- C2: Every merged PR reads merged into trunk (probe: `gh pr view --json state,baseRefName`).
+- C1: Every merged PR was merged by `soma ship merge` (probe: the merge SHA it printed for that PR).
 
 ## Anti
 
-- No PR above the first unverified one merged (probe: the stack's PR states, bottom-up).
+- No PR was merged by any other path (probe: the run's commands).
 
 ## Guards
 
-- Confirm the grant: the principal asked to merge, or the brief says to merge once Sage is clean. Without one, stop at merge-ready and report.
-- Get a Sage verdict on each PR's current head per `pilot-review-loop`. `changes-requested` blocks the merge; `approved`, or `commented` with no blockers, passes. Your own review is not a verdict.
-- Check that the verdict still covers the code. Compare `git patch-id` at the reviewed head with the current head; a patch that differs needs a fresh review.
-- Check that the head's CI is green and that the change passed on its real surface. Green CI alone is not a verdict.
+- Merge only with `soma ship merge <pr>`. It refuses unless the review, CI, base branch and read-back checks hold at the PR's head, and names the check that failed. Never merge another way (`gh pr merge`, `gh api`, the web UI).
+- The grant is a `merge` grant in the permissions table, which only the principal writes. Never add or widen one. Without it, stop at merge-ready and report.
+- Confirm the change passed on its real surface before you merge; the verb checks only CI. Green CI alone is not a verdict.
 - Escalate instead of merging when a finding you would dismiss touches security, auth, secrets, data deletion or a migration.
-- Read each merge back (`gh pr view <pr> --json state,mergedAt,baseRefName`). A queued or auto-merge request is not a merge.
-- Land bottom-up and stop at the first PR without a passing verdict. Change nothing else in the stack while it lands, and diagnose a stalled merge before you touch it.
+- When the verb refuses, fix what its named check reports or stop at merge-ready and report. Change nothing else in the stack while it lands, and diagnose a stalled merge before you touch it.
 
 ## Route notes
 
-1. Land the lowest unmerged PR (`gh pr merge <pr> --squash`).
-2. Retarget the next PR to trunk, move its patch onto the merge result and push with `--force-with-lease`. The patch-id guard decides whether its verdict survives; wait for its CI.
+1. When the verb's review check refuses, get a Sage review of the current head per `pilot-review-loop`. Your own review is not a verdict.
+2. In a stack, the base-branch check refuses each PR whose base is not the default branch. After its parent lands, retarget it to the default branch; its new head needs a fresh review.
 
 ## Principles
 
@@ -36,4 +33,4 @@ What lands. Only a head that Sage reviewed, with green checks, merges, and only 
 
 ## Reply
 
-What landed, each PR's verdict and the head it covered, how you confirmed each merge, and where the run stopped and why.
+What landed, each PR's verdict and the head it covered, the merge SHA `soma ship merge` printed for each, and where the run stopped and why.
