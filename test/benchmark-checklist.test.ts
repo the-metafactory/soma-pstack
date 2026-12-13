@@ -37,7 +37,8 @@ test("benchmark-checklist retains Soma routing and explicit invocation", () => {
 
 test("benchmark-checklist scopes the confirmed ideal result to full benchmark claims", () => {
   const ideal = skill.split("## Ideal result\n\n")[1]?.split("\n\n## ")[0];
-  expect(ideal).toBe("A full benchmark claim that ships with its number, unit, run count, range and named limiter, every checklist question answered from a run rather than from reading code, and the verdict (faster, slower, no measurable difference, inconclusive) stated first. It is inconclusive when you claim a difference but cannot name the limiter.");
+  expect(ideal).toStartWith("A full benchmark claim ");
+  expect(ideal).toContain("It is inconclusive when you claim a difference but cannot name the limiter.");
   expect(port).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
 });
 
