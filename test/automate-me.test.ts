@@ -29,9 +29,16 @@ test("automate-me pins the upstream file and is listed in the root manifest", ()
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
     path: "pstack/skills/automate-me/SKILL.md",
-    commit: "c742dd61706fbacc1b95f1a20b7b988cf096ce6c",
+    commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
   });
   expect(root.artifacts.map((entry: { path: string }) => entry.path)).toContain("skills/automate-me");
+});
+
+test("automate-me carries the confirmed ideal result, with the mode skill only on explicit request", () => {
+  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## )/m.exec(skill)?.[1];
+  expect(ideal).toContain("One personal `-mode` skill that states the principal's working conventions, each backed by evidence from their own sessions or their own words, in plain prose, created or updated in place after the principal confirms it.");
+  expect(ideal).toContain("When the principal explicitly asks for a personal mode skill");
+  expect(skill).toContain("Propose a personal mode skill only when the principal explicitly asks for one.");
 });
 
 test("automate-me routes to the four Soma home surfaces and applies only approved rows", () => {
@@ -48,7 +55,7 @@ test("automate-me routes to the four Soma home surfaces and applies only approve
 
 test("automate-me mines one workspace and names each substrate's store", () => {
   expect(skill).toContain("Never glob across projects");
-  for (const store of ["~/.claude/projects/<slug>/*.jsonl", "~/.codex/sessions/", "~/.pi/agent/sessions/", "agent-transcripts/"]) {
+  for (const store of ["~/.claude/projects/<slug>/*.jsonl", "~/.codex/sessions/", "~/.pi/agent/sessions/"]) {
     expect(skill).toContain(store);
   }
   expect(skill).toContain("say that transcript mining is unsupported there");
@@ -62,8 +69,8 @@ test("automate-me keeps the two-slice bar, the short interview and the covered-r
   expect(skill).toContain("execution miss, not a new rule");
 });
 
-test("automate-me carries none of the upstream tooling names", () => {
-  const banned = /poteto-mode|unslop|create-skill|AskQuestion|\.cursor\/skills|allow_multiple/;
+test("automate-me names no Cursor-only surface and no upstream tooling", () => {
+  const banned = /~\/\.cursor|\.cursor\/skills|pstack-models\.mdc|poteto-mode|subagent_type|\breadonly\b|\bTask\(|generalPurpose|mcps\/|unslop|create-skill|AskQuestion|allow_multiple/;
   for (const path of files(member)) expect(banned.test(readFileSync(path, "utf8")), path).toBe(false);
 });
 

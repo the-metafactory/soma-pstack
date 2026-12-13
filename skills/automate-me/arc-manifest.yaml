@@ -11,7 +11,7 @@ author:
 upstream:
   repo: cursor/plugins
   path: pstack/skills/automate-me/SKILL.md
-  commit: c742dd61706fbacc1b95f1a20b7b988cf096ce6c
+  commit: b5e70a6cd5086d029e369b7c46c1852b396912a5
 capabilities:
   filesystem:
     read:
@@ -19,13 +19,12 @@ capabilities:
       - "~/.claude/projects/**"
       - "~/.codex/sessions/**"
       - "~/.pi/agent/sessions/**"
-      - "~/.cursor/projects/*/agent-transcripts/**"
       - "~/.soma/**"
     # Undeclared writes, each made only for a row the principal approved:
     # profile/communication.md in the Soma home, the memory store through
     # `soma memory write` (and an Algorithm run's proposal under memory/WORK/),
-    # and `soma install <substrate> --apply`, which rewrites the Claude Code,
-    # Codex and pi projections. Soma's runtime private-content policy
+    # and `soma install <substrate> --apply` or `soma project-skill`, which
+    # rewrite substrate projections. Soma's runtime private-content policy
     # (src/policy/policy.ts in the soma repo) treats the Soma home's memory/,
     # profile/ and imports/ as private, and this repo is public, so those paths
     # stay out of the list rather than hiding behind a broader glob.
@@ -35,6 +34,7 @@ capabilities:
       - "~/.soma/policy/behavior.md"
       - "~/.soma/skills/the-algorithm/references/principles.local.md"
       - "~/.soma/skills/the-algorithm/references/principles-local/**"
+      - "~/.soma/skills/*-mode/**"
   network: []
   bash:
     allowed: true
