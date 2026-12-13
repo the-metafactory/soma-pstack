@@ -25,6 +25,7 @@ One personal `-mode` skill that states the principal's working conventions, each
 - Apply a row only after the principal approves that row explicitly, by its code with a verb: "approve W1". A bare "yes", a code mentioned while discussing it, a reviewer's or your own recommendation, invoking `/automate-me`, or having write access is not approval. The principal may approve a subset or redirect it. In a headless run, leave every row pending and stop before applying. Apply only approved rows.
 - Commit or push the Soma home only when the principal asks.
 - Mine only the active workspace: the directory the session runs in. Never glob across projects; that reads private chats from unrelated work. A worktree of the same repo is a separate workspace and stays out unless the principal names it.
+- A transcript directory name does not prove the workspace: `/work/a-b` and `/work/a/b` share one. Run the workspace check under Tools on each session file, and keep the file only when the check prints exactly `<cwd>`, or the path of a worktree the principal named. Do this before you or a miner reads anything else in it.
 - Miners copy no paths, hosts, tokens or other secrets, and quote no more than a few words.
 - Never print or read more of a Codex first line than the `cwd` filter below outputs: it carries the session's full system prompt, workspace roots and account ids.
 
@@ -51,12 +52,21 @@ A personal mode skill, when requested, lives at `skills/<handle>-mode/SKILL.md` 
 | Codex | `~/.codex/sessions/YYYY/MM/DD/*.jsonl` is not split by workspace. Read only the `cwd` field of each file's first line, and keep the top-level sessions whose `cwd` equals `<cwd>`. |
 | pi | `~/.pi/agent/sessions/--<path>--/`, where `<path>` is `<cwd>` without its leading `/` and with every `/` replaced by `-`. |
 
-The Claude Code slug and the Codex filter as commands, where `/srv/work/a.b c - d` gives `-srv-work-a-b-c---d`:
+The Claude Code slug and the Codex filter as commands, where `/srv/work/a.b c - d` gives `-srv-work-a-b-c---d`. `$FILE` is the absolute path of a session file:
 
 ```sh
 printf %s "$PWD" | sed 's/[^A-Za-z0-9]/-/g'
 head -n1 "$FILE" | jq -r 'select(.type == "session_meta" and (.payload.source.subagent? // null) == null and .payload.thread_source != "subagent") | .payload.cwd'
 ```
+
+The workspace check for a Claude Code session, then for a pi session:
+
+```sh
+jq -r 'select(.cwd != null) | .cwd' "$FILE" | head -n1
+head -n1 "$FILE" | jq -r 'select(.type == "session") | .cwd'
+```
+
+A file whose check prints nothing or another path stays unread. The Codex filter is the check for Codex.
 
 A Codex first line is `session_meta`. The filter prints nothing for a subagent session (a guardian review, a review or a spawned agent), because an agent wrote its prompts.
 
@@ -146,7 +156,7 @@ Mine and ask as above, then draft one skill instead of routing every rule to the
 - The handle is the principal's first name or chosen identifier.
 - Group the rules under the headings that apply, such as response style, autonomy, subagents, prose and code discipline, review and verification, and process. Skip a heading with no specific rule.
 - Author it with the playbooks `authoring-a-skill` card and the `writing-for-agents` skill, and apply `humanizer` to every line.
-- Give the frontmatter a `description` that triggers on the principal's name, `/<handle>-mode` and "work in their style", not on words like "write code". Set `disable-model-invocation: true` unless the principal wants the mode on every turn.
+- Give the frontmatter a `description` that triggers on the principal's name, `/<handle>-mode` and "work in their style", not on words like "write code". Set `disable-model-invocation: true`. A skill cannot guarantee that it applies on every turn, so route a preference the principal wants always on to the communication contract or the behavior policy.
 - Put the draft in the proposal as its own row and show it to the principal. Write it into the Soma home only after they approve that row.
 
 ### Keep it honest

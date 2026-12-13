@@ -37,6 +37,8 @@ test("automate-me pins the upstream file and is listed in the root manifest", ()
 test("automate-me carries the confirmed ideal result, with the mode skill only on explicit request", () => {
   const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## )/m.exec(skill)?.[1];
   expect(ideal).toContain("One personal `-mode` skill that states the principal's working conventions, each backed by evidence from their own sessions or their own words, in plain prose, created or updated in place after the principal confirms it.");
+  expect(ideal).toContain("A proposal that turns the principal's working conventions into automations on the four Soma home surfaces");
+  expect(ideal).toContain("with nothing applied until the principal approves that row.");
   expect(ideal).toContain("When the principal explicitly asks for a personal mode skill");
   expect(skill).toContain("Propose a personal mode skill only when the principal explicitly asks for one.");
 });
@@ -118,7 +120,28 @@ test("the probe proposal routes only multi-slice signals and applies nothing", (
   for (const slice of slices) expect(Object.keys(slice).sort()).toEqual(["from", "pointers", "slice", "to", "turns"]);
 });
 
-const [slugCommand, codexCommand] = /```sh\n([^\n]+)\n([^\n]+)\n```/.exec(skill)!.slice(1) as [string, string];
+const [[slugCommand, codexCommand], [claudeCheck, piCheck]] = [...skill.matchAll(/```sh\n([^\n]+)\n([^\n]+)\n```/g)]
+  .map(block => block.slice(1)) as [[string, string], [string, string]];
+
+function check(command: string, rows: object[]): string {
+  const file = join(mkdtempSync(join(tmpdir(), "automate-me-check-")), "session.jsonl");
+  writeFileSync(file, rows.map(row => JSON.stringify(row)).join("\n"));
+  const run = Bun.spawnSync(["bash", "-c", command], { env: { ...process.env, FILE: file }, stdout: "pipe", stderr: "pipe" });
+  expect(run.exitCode).toBe(0);
+  return run.stdout.toString().trim();
+}
+
+test("the workspace checks tell apart two workspaces that share a transcript directory", () => {
+  const slug = (path: string) => Bun.spawnSync(["bash", "-c", slugCommand.replace('"$PWD"', `'${path}'`)], { stdout: "pipe" }).stdout.toString();
+  expect(slug("/work/a-b")).toBe(slug("/work/a/b"));
+  for (const cwd of ["/work/a-b", "/work/a/b"]) {
+    expect(check(claudeCheck, [{ type: "summary" }, { type: "user", cwd }, { type: "user", cwd: "/elsewhere" }])).toBe(cwd);
+    expect(check(piCheck, [{ type: "session", cwd }, { type: "message" }])).toBe(cwd);
+  }
+  expect(check(claudeCheck, [{ type: "summary" }])).toBe("");
+  expect(check(piCheck, [{ type: "message", cwd: "/work/a-b" }])).toBe("");
+  expect(skill).toContain("keep the file only when the check prints exactly `<cwd>`");
+});
 
 test("the Claude Code slug command maps every non-alphanumeric character to -", () => {
   expect(slugCommand).toContain('"$PWD"');

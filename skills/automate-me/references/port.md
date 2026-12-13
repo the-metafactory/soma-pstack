@@ -19,4 +19,7 @@ Changed by this re-port:
 - The ruling restores upstream's mode-skill deliverable as an on-request route: update in place, the handle, grouped sections, frontmatter advice and `disable-model-invocation`. The manifest's write list gains `~/.soma/skills/*-mode/**` for it.
 - The Cursor transcript store and its manifest read path are dropped, because a member file may not name a Cursor-only location. Cursor now counts as an unsupported substrate, and mining there is replaced by the questions alone.
 
+- The Claude Code and pi directory names map different paths to one directory, so each session file is checked against its recorded `cwd` before it is read. Upstream globs the directory alone.
+- Upstream sets `disable-model-invocation: true` on a mode skill unless the user wants it always on. The flag cannot make a skill apply on every turn, so the port always sets it and routes always-on preferences to the communication contract or the behavior policy.
+
 Upstream's skill-authoring and prose skills remain replaced by `authoring-a-skill`, `writing-for-agents` and `humanizer`. Its worktree-and-PR landing step remains replaced by re-projection, and its description-optimization loop stays dropped.
