@@ -4,7 +4,9 @@ Source: `cursor/plugins`, `pstack/skills/benchmark-checklist/SKILL.md`, commit `
 
 Upstream contains only `SKILL.md`, which is present here. No upstream file is omitted, and upstream dropped no file. Since the earlier pin, upstream removed only its Opening a PR playbook pointer. This port keeps that removal and retains the rule to report one primary number.
 
-The [S18-pre resolution](https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506) supplies `Ideal result` verbatim. Upstream's guidance sits under optional `Route notes`; no model routing note is added.
+The [S18-pre resolution](https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506) supplies `Ideal result`. Review clarifies its scope to full benchmark claims and aligns the unknown-limiter condition with upstream's Report section, preserving the requested one-run ballpark exception. Upstream's guidance sits under optional `Route notes`; no model routing note is added.
+
+The test's pinned inventory comes from `git ls-tree -r --name-only b5e70a6cd5086d029e369b7c46c1852b396912a5 -- pstack/skills/benchmark-checklist/` in the upstream clone. Its sole entry is `pstack/skills/benchmark-checklist/SKILL.md`; the test checks that file is shipped rather than relying on these notes as evidence.
 
 The existing description, `route:`, `triggers:`, `nudge:` and explicit-invocation flag are unchanged. The arc manifest retains its identity and measurement permissions and updates only the upstream commit. The member on main has no `soma-skill.json` or approval guard to carry forward.
 

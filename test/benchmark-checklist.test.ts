@@ -16,14 +16,15 @@ function files(directory: string): string[] {
   });
 }
 
-test("benchmark-checklist pins upstream and accounts for every upstream file", () => {
+test("benchmark-checklist pins upstream and ships every file in its pinned inventory", () => {
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
     path: "pstack/skills/benchmark-checklist/SKILL.md",
     commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
   });
-  expect(port).toContain("No upstream file is omitted");
-  expect(port).toContain("Opening a PR playbook pointer");
+  const upstreamFiles = ["SKILL.md"];
+  const shippedFiles = files(member).map(file => relative(member, file));
+  expect(shippedFiles).toEqual(expect.arrayContaining(upstreamFiles));
 });
 
 test("benchmark-checklist retains Soma routing and explicit invocation", () => {
@@ -34,9 +35,9 @@ test("benchmark-checklist retains Soma routing and explicit invocation", () => {
   expect(frontmatter.triggers).toEqual([{ pattern: "/benchmark-checklist", type: "command", priority: 100 }]);
 });
 
-test("benchmark-checklist states the ideal result confirmed in S18-pre", () => {
+test("benchmark-checklist scopes the confirmed ideal result to full benchmark claims", () => {
   const ideal = skill.split("## Ideal result\n\n")[1]?.split("\n\n## ")[0];
-  expect(ideal).toBe("A performance claim that ships with its number, unit, run count, range and named limiter, every checklist question answered from a run rather than from reading code, and the verdict (faster, slower, no measurable difference, inconclusive) stated first. It is inconclusive when the limiter is unknown.");
+  expect(ideal).toBe("A full benchmark claim that ships with its number, unit, run count, range and named limiter, every checklist question answered from a run rather than from reading code, and the verdict (faster, slower, no measurable difference, inconclusive) stated first. It is inconclusive when you claim a difference but cannot name the limiter.");
   expect(port).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
 });
 

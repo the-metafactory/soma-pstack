@@ -17,7 +17,7 @@ triggers:
 
 ## Ideal result
 
-A performance claim that ships with its number, unit, run count, range and named limiter, every checklist question answered from a run rather than from reading code, and the verdict (faster, slower, no measurable difference, inconclusive) stated first. It is inconclusive when the limiter is unknown.
+A full benchmark claim that ships with its number, unit, run count, range and named limiter, every checklist question answered from a run rather than from reading code, and the verdict (faster, slower, no measurable difference, inconclusive) stated first. It is inconclusive when you claim a difference but cannot name the limiter.
 
 ## Route notes
 
@@ -43,9 +43,10 @@ For a quick ballpark the principal asked for, one run is enough. Still check que
 
 ### Report
 
-- Lead with the verdict: faster, slower, no measurable difference, or inconclusive.
+- Lead with the verdict: faster, slower, no measurable difference, or inconclusive. Scope the verdict to the path being claimed. When the component and end-to-end verdicts differ, state the end-to-end verdict first and give the component result as supporting evidence.
 - Give the number with its unit, the run count, the range, and the limiter. For example, "p50 41 ms → 33 ms, median of 7 runs per side, range 32 to 35 ms after, bound by JSON parsing on one core."
 - Call the verdict inconclusive when you claim a difference but cannot name the limiter, when a side ran untuned, or when you could not check questions 4 and 7. Name the gap.
+- For a full claim, cover questions 1–7 in the supporting evidence. For each, cite the recorded observation or name the specific evidence missing. For tuning, say how each side was tuned or whether that is unknown. For physical limits, compare the observed demand with applicable recorded ceilings, including service quotas, and name any missing measurements that prevent the comparison. Component checks establish only what ran at component scope. Answer errors, correctness and timed work separately for any end-to-end claim.
 - Keep a PR body to one primary number. Put the runs, range, and limiter evidence in a linked notes file or the Algorithm run's verification entry.
 
 ### Other perf material
