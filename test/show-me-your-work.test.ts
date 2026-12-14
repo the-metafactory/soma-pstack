@@ -37,6 +37,10 @@ test("show-me-your-work pins the upstream member and carries its SKILL.md, templ
   }
 });
 
+test("show-me-your-work's decision-log template matches upstream b5e70a6", () => {
+  expect(readFileSync(join(skill, "references/decision-log-template.tsv"), "utf8")).toBe("ts\tphase\tdecision\twhy\tevidence\tresult\n");
+});
+
 test("show-me-your-work carries the confirmed S18-pre ideal result", () => {
   const text = readFileSync(join(skill, "SKILL.md"), "utf8");
   const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## |(?![\s\S]))/m.exec(text)?.[1]?.trim();
