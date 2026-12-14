@@ -67,7 +67,7 @@ test("intent is restated inline, not through an unported skill", () => {
 test("the default adversaries span two model families and a named roster wins", () => {
   const fan = section(skill, "Fan out");
   expect(fan).toContain("A roster the principal names");
-  expect(fan).toContain("[default roster](#route-notes-model-opus-fable)");
+  expect(fan).toContain("the default roster under Route notes");
   const roster = section(skill, "Route notes (model: opus, fable)");
   expect(roster).toContain("The default roster pairs a general-purpose sub-agent on model `opus` with a Codex process");
   expect(roster).toContain("`fable`");
