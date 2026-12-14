@@ -65,6 +65,7 @@ test("recall owns source investigators and keeps Soma's source coverage and evid
 
 test("recall accounts for swept, absent and unavailable sources", () => {
   const sources = /^- \*\*Sources\.\*\* (.+)$/m.exec(skill)?.[1] ?? "";
+  expect(sources).toContain("One line per source");
   for (const source of ["own record", "git and `gh`", "work graph", "chat", "long-form docs", "error tracking"]) {
     expect(sources, source).toContain(source);
   }
