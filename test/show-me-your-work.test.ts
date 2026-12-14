@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { YAML } from "bun";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { runProbe } from "./probes/show-me-your-work";
 import { events, keepsPrefix, rows } from "./helpers/decision-trail";
 
@@ -16,6 +17,41 @@ const scratch = () => {
 };
 const run = (path: string, ...cells: string[]) => Bun.spawnSync(["bash", logger, path, ...cells]);
 const cells = ["start", "new log", "begin run", "session-1", "open"];
+
+function files(directory: string): string[] {
+  return readdirSync(directory).flatMap(name => {
+    const path = join(directory, name);
+    return statSync(path).isDirectory() ? files(path) : [path];
+  });
+}
+
+test("show-me-your-work pins the upstream member and carries all upstream files", () => {
+  const manifest = YAML.parse(readFileSync(join(skill, "arc-manifest.yaml"), "utf8"));
+  expect(manifest.upstream).toEqual({
+    repo: "cursor/plugins",
+    path: "pstack/skills/show-me-your-work/",
+    commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
+  });
+  for (const file of ["SKILL.md", "references/decision-log-template.tsv", "scripts/log.sh"]) {
+    expect(statSync(join(skill, file)).isFile(), file).toBe(true);
+  }
+});
+
+test("show-me-your-work carries the confirmed S18-pre ideal result", () => {
+  const text = readFileSync(join(skill, "SKILL.md"), "utf8");
+  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## |(?![\s\S]))/m.exec(text)?.[1]?.trim();
+  expect(ideal).toBe("One TSV decision trail per run, one single-line row per decision (timestamp, phase, decision, why, evidence pointer, result), complete enough that a reviewer who stepped away can audit the run, and read before hand-back by a model from another vendor than the one that did the work.");
+  expect(readFileSync(join(skill, "references/port.md"), "utf8")).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
+});
+
+for (const file of files(skill)) {
+  const name = relative(skill, file);
+  test(`show-me-your-work carries no Cursor-only surface in ${name}`, () => {
+    const text = readFileSync(file, "utf8");
+    expect(/~\/\.cursor\b|\.cursor\/skills\b|pstack-models\.mdc\b|poteto-mode\b|\bgeneralPurpose\b|\bmcps\//i.test(text), name).toBe(false);
+    expect(/\bTask\b/.test(text) && /\b(?:subagent_type|readonly)\b/.test(text), name).toBe(false);
+  });
+}
 
 afterEach(() => fixtures.splice(0).forEach(path => rmSync(path, { recursive: true, force: true })));
 
