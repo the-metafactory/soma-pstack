@@ -41,6 +41,11 @@ test("why carries the confirmed ideal result", () => {
   expect(ideal).toBe("A cited read on why the code is the way it is, taken from the record (commits, PR discussions, issues, docs) rather than from the code: the authors' own words cited, inferences marked as inferences, and what the record does not answer named.");
 });
 
+test("why keeps secrets out of quoted records", () => {
+  const guards = /^## Guards\n\n([\s\S]*?)(?=\n## )/m.exec(skill)?.[1];
+  expect(guards).toMatch(/redact secrets and tokens/i);
+});
+
 test("why carries no substrate-specific surfaces outside the upstream provenance", () => {
   const banned = /cursor|Task\(|subagent_type|generalPurpose|readonly|pstack-models\.mdc|poteto-mode|mcps\//i;
   for (const file of files(member)) {

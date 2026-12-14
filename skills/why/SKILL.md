@@ -33,7 +33,7 @@ A cited read on why the code is the way it is, taken from the record (commits, P
 
 Answer from the record, not the code: read the commits and PR discussions that introduced the target and each later change, and other sources if the trail is thin. Cite what the authors wrote, mark your own inferences as inferences, and say what the record does not answer.
 
-The investigation is read-only. It changes no file, issue, node, page or record, writes no scratch output, posts no message and promotes no memory.
+The investigation is read-only. It changes no file, issue, node, page or record, writes no scratch output, posts no message and promotes no memory. Redact secrets and tokens from anything quoted, session transcripts included; never copy one into the report.
 
 ## Facts and gotchas
 
