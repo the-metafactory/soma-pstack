@@ -4,7 +4,7 @@ Source: `cursor/plugins`, `pstack/skills/benchmark-checklist/SKILL.md`, commit `
 
 Upstream contains only `SKILL.md`, which is present here. No upstream file is omitted, and upstream dropped no file. Since the earlier pin, upstream removed only its Opening a PR playbook pointer. This port keeps that removal and retains the rule to report one primary number.
 
-The [S18-pre resolution](https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506) supplies `Ideal result`. The confirmed text was briefly reworded in review and is restored verbatim by principal decision (2026-12-14). The one-run ballpark scope note sits in `Route notes`, outside the section. Upstream's guidance sits under optional `Route notes`; no model routing note is added.
+The [S18-pre resolution](https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506) supplies `Ideal result`. The confirmed text was briefly reworded in review and is restored verbatim by principal decision on 2026-12-14 (recorded as D1 in [soma-pstack#119](https://github.com/the-metafactory/soma-pstack/pull/119)). The one-run ballpark scope note sits in `Route notes`, outside the section. Upstream's guidance sits under optional `Route notes`; no model routing note is added.
 
 The test's pinned inventory comes from `git ls-tree -r --name-only b5e70a6cd5086d029e369b7c46c1852b396912a5 -- pstack/skills/benchmark-checklist/` in the upstream clone. Its sole entry is `pstack/skills/benchmark-checklist/SKILL.md`; the test checks that file is shipped rather than relying on these notes as evidence.
 

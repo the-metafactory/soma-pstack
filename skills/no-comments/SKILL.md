@@ -43,7 +43,7 @@ git diff eslint-suppressions.json
 
 ## Route notes
 
-A slice is one file, or a few files totalling roughly 100–150 comments.
+When the scoped diff holds more than roughly 100–150 comments, split it and open one PR per slice of one file, or a few files, that size.
 
 Sort each hit into one class:
 
