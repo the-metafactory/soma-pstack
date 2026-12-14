@@ -10,6 +10,8 @@ route: "After fixing a bug and before calling it fixed: add a regression test wh
 
 A focused fix preserves neighboring behavior and comes with regression evidence. When an existing local test path makes the check practical, the same command demonstrates the intended failure before and passes after, with actual output and exit status recorded. Otherwise the report names the constraint, gives the closest check actually performed and identifies any remaining verification gap.
 
+## When to add the test
+
 When fixing a bug with a clear, cheap test path, make the broken behavior executable before changing production code. The goal is a focused regression test that fails before the fix and passes after it. This is pstack's gated bug-fix check, ported under a distinct name; Soma's `tdd` owns the general test-driven development loop.
 
 Do not force a test when it would be impractical, even when a regression test is requested. If the available test would require broad harness setup, brittle mocks, slow end-to-end infrastructure, production-only state, vague reproduction steps, or large unrelated fixture churn, skip adding a new test and use the closest useful verification instead.
