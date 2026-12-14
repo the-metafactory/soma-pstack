@@ -23,6 +23,8 @@ triggers:
 
 An adversarial review states the intended behavior, reports only distinct failures reproduced on the scoped code or demonstrated by a design probe, and supplies commands, observed output, the violated expectation and retained evidence paths. It reports dropped findings and missing reviewers and leaves the reviewed source untouched.
 
+## Purpose
+
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 
 Soma's `code-review` reads a pull request through fixed lenses and reports what it sees; interrogate reports only breaks that a rerun reproduces against the real code.
@@ -35,7 +37,7 @@ The scope is what the principal names. Otherwise it is the branch diff from its 
 
 Run arena Phase A (Frame) steps 3 and 4 and arena Phase B (Fan out), with the changes below. From arena Phase B, interrogate keeps three rules: spawn every seat in one message so they run in parallel, label the seats in spawn order, and its sentence "A candidate in a directory you named gets that path." It skips the rest. Nothing is copied into `/tmp/arena-<slug>/candidate-<n>/`, since the repros must stay where they ran. The dropout rule does not apply to a seat that reports no findings, since that is a valid result. A seat that ends without a report is lost, and the report says so.
 
-1. Pick adversaries where arena picks runners. A roster the principal names in the request is the roster. Otherwise run two adversaries from different model families using the [default roster](#route-notes). Arena's rules for a rejected model and for fewer than two seats apply.
+1. Pick adversaries where arena picks runners. A roster the principal names in the request is the roster. Otherwise run two adversaries from different model families using the [default roster](#route-notes-model-opus-fable). Arena's rules for a rejected model and for fewer than two seats apply.
 2. Label the adversaries `adversary-1` to `adversary-N` in spawn order, and give each its own worktree with the scope's uncommitted changes in it, per the **separate-before-serializing-shared-state** principle (`the-algorithm/references/principles/separate-before-serializing-shared-state.md` in the Soma skills directory). This is in place of the harness-picked worktree in arena's step 4: a harness worktree starts from a commit, and every seat must start from the same uncommitted tree. Create these worktrees yourself, for sub-agents too.
 
    First list the untracked files the `rsync` line below will copy:
@@ -120,7 +122,7 @@ Leave the run directory in place and name its worktree paths in the report, sinc
 - Dropped: for each adversary, the count of dropped findings and why.
 - Worktrees: the path of each adversary's worktree.
 
-## Route notes
+## Route notes (model: opus, fable)
 
 The default roster pairs a general-purpose sub-agent on model `opus` with a Codex process that runs in its worktree on its configured default model. If `codex` is missing or fails to start, replace that seat with a sub-agent on `fable` and say the roster lost its second family.
 
