@@ -10,14 +10,17 @@ const manifest = YAML.parse(readFileSync(join(member, "arc-manifest.yaml"), "utf
 const sweep = skill.slice(skill.indexOf("4. **Sweep the shared record**"), skill.indexOf("5. **Verify against live state.**"));
 
 test("recall's shared-record sweep covers git, the graph, chat, docs and error tracking", () => {
-  for (const source of ["gh issue list", "git log", "soma graph frontier", "chat.md", "long-form-docs.md", "observability.md"]) {
+  for (const source of ["gh issue list", "git log", "soma graph frontier", "Chat", "long-form docs", "error tracking"]) {
     expect(sweep, source).toContain(source);
   }
 });
 
-test("recall points at the why playbooks that exist and does not copy them", () => {
-  for (const playbook of ["chat.md", "long-form-docs.md", "observability.md"]) {
-    expect(existsSync(join(skills, "why/references/sources", playbook)), playbook).toBe(true);
+test("recall points at the why sources that exist and does not copy them", () => {
+  expect(sweep).toContain("`Facts and gotchas`");
+  const why = readFileSync(join(skills, "why/SKILL.md"), "utf8");
+  const facts = why.slice(why.indexOf("## Facts and gotchas"));
+  for (const source of ["- Chat:", "- Long-form docs:", "error tracking"]) {
+    expect(facts, source).toContain(source);
   }
   expect(existsSync(join(member, "references"))).toBe(false);
   for (const command of ["discord read", "discord threads", "confluence search", "confluence get"]) {
