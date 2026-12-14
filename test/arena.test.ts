@@ -178,9 +178,16 @@ test("the default-roster probe ran a codex seat and records the judge's shared f
   expect(readdirSync(run).filter(name => /^candidate-\d+$/.test(name)).length).toBe(3);
 });
 
-test("arena accounts for upstream's one file", () => {
-  expect(existsSync(join(member, "SKILL.md"))).toBe(true);
-  expect(readFileSync(join(member, "references", "port.md"), "utf8")).toContain("Upstream contains only `SKILL.md`");
+// Reads upstream's own file list, so it runs only where a cursor/plugins clone is named.
+const upstreamRepo = process.env.PSTACK_UPSTREAM_REPO;
+test.skipIf(upstreamRepo === undefined)("every upstream arena file is present or listed in references/port.md", () => {
+  const prefix = "pstack/skills/arena/";
+  const tree = Bun.spawnSync(["git", "-C", upstreamRepo!, "ls-tree", "-r", "--name-only", manifest.upstream.commit, "--", prefix]);
+  expect(tree.exitCode, tree.stderr.toString()).toBe(0);
+  const upstream = tree.stdout.toString().split("\n").filter(Boolean).map(path => path.slice(prefix.length));
+  expect(upstream).toContain("SKILL.md");
+  const port = readFileSync(join(member, "references", "port.md"), "utf8");
+  expect(upstream.filter(file => !existsSync(join(member, file)) && !port.includes(`\`${file}\``))).toEqual([]);
 });
 
 test("arena names no Cursor-only surface outside the upstream pin and source note", () => {
