@@ -28,6 +28,8 @@ triggers:
 
 A tight current-state brief on the topic: where the work stands, what was tried and did not hold, what is still reported, and the next step, drawn from the principal's own session history, live state and the shared record (source control, tracker, docs), each claim with its source.
 
+## Brief format
+
 The brief stays tight and on-topic. Its order and format are:
 
 - **Capsule.** At most 5 bullets: what this work is and where it stands overall.

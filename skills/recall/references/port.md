@@ -5,7 +5,7 @@ The MIT notice is in [NOTICE.md](../../../NOTICE.md).
 
 Upstream contains only `SKILL.md`, present here. No upstream file is omitted, and upstream dropped no file. Since the old `c742dd6` pin, upstream delegates one investigator per shared-record source directly. This port adopts that ownership instead of borrowing the `why` skill's investigators or source playbooks.
 
-The [S18-pre resolution](https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506) supplies the opening `Ideal result` paragraph verbatim. The brief format is part of that result; exact commands and paths are `Tools`, scope and evidence boundaries are `Guards`, and the two-record distinction is `Facts and gotchas`. The old numbered procedure is removed. No model routing notes are added.
+The [S18-pre resolution](https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506) supplies the opening `Ideal result` paragraph verbatim. The brief format follows under `Brief format`, outside that section, which holds only the confirmed outcome; exact commands and paths are `Tools`, scope and evidence boundaries are `Guards`, and the two-record distinction is `Facts and gotchas`. The old numbered procedure is removed. No model routing notes are added.
 
 Soma's current description, command and keyword triggers, source attribution, Algorithm and memory commands, transcript paths, cross-project consent boundary, injected-context exclusion, graph evidence, source accounting and committed-but-unpushed status remain. The member on main has no `route:`, `nudge:`, `soma-skill.json` or capability binding to carry forward. The explicit-invocation flag remains omitted so Soma can route to this skill.
 
