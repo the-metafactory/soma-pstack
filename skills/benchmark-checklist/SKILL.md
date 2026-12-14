@@ -17,9 +17,11 @@ triggers:
 
 ## Ideal result
 
-A full benchmark claim that ships with its number, unit, run count, range and named limiter, every checklist question answered from a run rather than from reading code, and the verdict (faster, slower, no measurable difference, inconclusive) stated first. It is inconclusive when you claim a difference but cannot name the limiter.
+A performance claim that ships with its number, unit, run count, range and named limiter, every checklist question answered from a run rather than from reading code, and the verdict (faster, slower, no measurable difference, inconclusive) stated first. It is inconclusive when the limiter is unknown.
 
 ## Route notes
+
+The ideal result describes a full benchmark claim. A quick ballpark the principal asked for follows the one-run exception below.
 
 Use this when you produce a performance number: a PR's before and after, a regression claim, an optimize-loop harness, or a library or config choice. Answer each question with evidence from a run, not a guess about the code.
 
