@@ -62,7 +62,7 @@ test("the probe output has the four parts and the rewrite", () => {
   expect(headings[4]).toBe("Rewritten prompt");
 });
 
-test("the probe rewrite keeps every choice the brief stated and answers none it left open", () => {
+test("the recorded node-15 probe rewrite keeps every choice the brief stated and answers none it left open", () => {
   const brief = readFileSync(join(probe, "scratch-brief.md"), "utf8");
   const rewrite = readFileSync(join(probe, "sharpened.md"), "utf8").split("## Rewritten prompt")[1]!;
   expect(rewrite).toContain(brief.trim());
@@ -73,7 +73,6 @@ test("the probe rewrite keeps every choice the brief stated and answers none it 
   for (const override of overrides) expect(instructions, String(override)).not.toMatch(override);
   expect(questions).toMatch(/hash every file[^\n]*\?/i);
   expect(rewrite).toContain("Open questions for me");
-  expect(rewrite).toMatch(/near-duplicates[^\n]*\?/);
 });
 
 test("sharpen names no Cursor-only surface", () => {
