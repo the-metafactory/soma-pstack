@@ -48,7 +48,7 @@ test("sharpen carries the confirmed ideal result", () => {
   expect(ideal).toBe("A rewritten prompt that asks for a deeper version of the task, not a bigger one: what a top professional would do, the rawest material, the specific methods and tools, and an outside check that shows the result is right. It asks to prototype choices an experiment can settle and leaves preference choices to the principal.");
 });
 
-test("sharpen keeps every upstream file", () => {
+test("sharpen ships SKILL.md and the port note", () => {
   const present = files(member).map(file => relative(member, file));
   expect(present).toContain("SKILL.md");
   expect(present).toContain("references/port.md");
@@ -81,6 +81,7 @@ test("sharpen names no Cursor-only surface", () => {
     const name = relative(member, file);
     const text = readFileSync(file, "utf8");
     expect(/~\/\.cursor\b|\.cursor\/skills\b|pstack-models\.mdc\b|poteto-mode\b|\bgeneralPurpose\b|\bmcps\//i.test(text), name).toBe(false);
-    expect(/\bTask\b/.test(text) && /\b(?:subagent_type|readonly)\b/.test(text), name).toBe(false);
+    expect(/\bsubagent_type\b|\bTask\(/.test(text), name).toBe(false);
+    expect(/\bTask\b/.test(text) && /\breadonly\b/.test(text), name).toBe(false);
   }
 });
