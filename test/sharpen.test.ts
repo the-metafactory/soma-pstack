@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { YAML } from "bun";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 const member = resolve(import.meta.dir, "../skills/sharpen");
 const probe = resolve(import.meta.dir, "../docs/verification/node-15");
@@ -26,7 +26,7 @@ test("sharpen pins the upstream commit", () => {
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
     path: "pstack/skills/sharpen/",
-    commit: "c742dd61706fbacc1b95f1a20b7b988cf096ce6c",
+    commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
   });
 });
 
@@ -37,9 +37,21 @@ test("sharpen asks for the professional's additions, raw material, methods and a
   expect(skill).toContain("4. Say what, other than you or me, would show the result is right.");
 });
 
-test("sharpen leaves the principal's choices open", () => {
-  expect(skill).toContain("Leave choices that are mine to make open instead of deciding them.");
+test("sharpen prototypes what an experiment can settle and leaves preferences open", () => {
+  expect(skill).toContain("prototype any choice an experiment can settle and recommend an option based on what it observed.");
+  expect(skill).toContain("Leave product or preference choices that no experiment can settle for me to make.");
   expect(skill).toContain("stays unmade");
+});
+
+test("sharpen carries the confirmed ideal result", () => {
+  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## |(?![\s\S]))/m.exec(skill)?.[1]?.trim();
+  expect(ideal).toBe("A rewritten prompt that asks for a deeper version of the task, not a bigger one: what a top professional would do, the rawest material, the specific methods and tools, and an outside check that shows the result is right. It asks to prototype choices an experiment can settle and leaves preference choices to the principal.");
+});
+
+test("sharpen keeps every upstream file", () => {
+  const present = files(member).map(file => relative(member, file));
+  expect(present).toContain("SKILL.md");
+  expect(present).toContain("references/port.md");
 });
 
 test("the probe output has the four parts and the rewrite", () => {
@@ -64,10 +76,11 @@ test("the probe rewrite keeps every choice the brief stated and answers none it 
   expect(rewrite).toMatch(/near-duplicates[^\n]*\?/);
 });
 
-test("sharpen carries no pstack-host vocabulary outside the upstream pin and source note", () => {
-  const banned = /cursor|Task\(|subagent_type|generalPurpose|pstack-models\.mdc|poteto-mode|mcps\//i;
+test("sharpen names no Cursor-only surface", () => {
   for (const file of files(member)) {
-    const text = readFileSync(file, "utf8").replace("repo: cursor/plugins", "");
-    expect(banned.test(text), file).toBe(false);
+    const name = relative(member, file);
+    const text = readFileSync(file, "utf8");
+    expect(/~\/\.cursor\b|\.cursor\/skills\b|pstack-models\.mdc\b|poteto-mode\b|\bgeneralPurpose\b|\bmcps\//i.test(text), name).toBe(false);
+    expect(/\bTask\b/.test(text) && /\b(?:subagent_type|readonly)\b/.test(text), name).toBe(false);
   }
 });
