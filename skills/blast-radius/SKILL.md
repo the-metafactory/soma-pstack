@@ -11,7 +11,7 @@ route: "Before merging or shipping a change whose effects can reach past its dif
 
 A list of what the change could break outside its diff, each risk with its chance and cost and a real `file:line`, the risks checked and cleared listed apart, and the one or two facts the change's safety rests on proven by running real code, with the level of proof each reached stated.
 
-### Assessment
+## Assessment
 
 - **What it does:** the change, base/head revisions and non-obvious effects. Found intent is separate from inference; PR verification claims are not independently produced evidence.
 - **The facts it is safe because of:** the decisive one or two facts first, with the concrete failure if false. Every safety dependency appears as `Fact | Rung reached (1–5) | Evidence | Why stopped / remaining gap`, including revision-qualified source pointers and command/output artifacts. Rung 3 includes the bounded failure walk; rungs 4–5 include actual relevant output.

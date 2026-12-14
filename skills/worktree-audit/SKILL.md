@@ -6,6 +6,12 @@ disable-model-invocation: true
 
 # Worktree audit
 
+## Ideal result
+
+A read-only, largest-first inventory gives each auxiliary worktree's size and age, merge and local-change status, remote and PR evidence, latest touching session when available, and an advisory cleanup bucket. Missing evidence remains visible and the report uses the local base ref as observed. Cleanup requires the principal's approval.
+
+## Usage
+
 Run it from the Cleanup card, once per repo:
 
 ```sh

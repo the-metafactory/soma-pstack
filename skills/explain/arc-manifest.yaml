@@ -16,7 +16,6 @@ capabilities:
   filesystem:
     read:
       - "./**"
-      - "~/.claude/projects/**"
       - "~/.soma/**"
     write: []
   network:

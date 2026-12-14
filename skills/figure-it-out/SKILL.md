@@ -43,7 +43,7 @@ Present the framing and tradeoffs before committing to a long run. Reversible wo
 Decompose into atomic, independently landable units. Sequence the riskiest unknown first. Scaffold and verification come before features (`the-algorithm/references/principles/foundational-thinking.md`).
 
 - Build the verification harness before the work, with the baseline captured from the pre-change state, so each check reads as "old value vs new value".
-- For a one-way-door design decision, read [`architect`](../architect/SKILL.md) and follow it (it runs `arena`); it is command-only, so it cannot be invoked from inside this skill. Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (`the-algorithm/references/principles/laziness-protocol.md`).
+- For a one-way-door design decision, read [`architect`](../architect/SKILL.md) and follow it (for a large or contested design it runs `arena`); it is command-only, so it cannot be invoked from inside this skill. Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (`the-algorithm/references/principles/laziness-protocol.md`).
 - Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (`the-algorithm/references/principles/separate-before-serializing-shared-state.md`). Do not over-fan. Pick each subagent's reasoning effort for its job.
 - Write the designed phase list down. That list is what the principal reviews.
 
