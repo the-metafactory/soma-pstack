@@ -25,7 +25,7 @@ function files(directory: string): string[] {
   });
 }
 
-test("show-me-your-work pins the upstream member and carries all upstream files", () => {
+test("show-me-your-work pins the upstream member and carries its SKILL.md, template and logger", () => {
   const manifest = YAML.parse(readFileSync(join(skill, "arc-manifest.yaml"), "utf8"));
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
