@@ -28,9 +28,9 @@ capabilities:
     - host: github.com
       reason: Fetch the repository's GitHub remote to verify live state.
     - host: confluence.switch.ch
-      reason: Read Confluence pages for SWITCH work through the why skill's long-form docs playbook.
+      reason: Read Confluence pages for SWITCH work through the long-form docs source the why skill names.
     - host: discord.com
-      reason: Read channel and thread history through the why skill's chat playbook.
+      reason: Read channel and thread history through the chat source the why skill names.
   bash:
     # Unrestricted shell access also reaches caller-selected repositories,
     # git common directories, other session stores and non-GitHub remotes.
