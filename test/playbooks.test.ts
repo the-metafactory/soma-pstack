@@ -279,9 +279,9 @@ test("the eval card picks candidate and judge models by arena's phases, and thos
   expect(card).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase A \(Frame\) step 3/);
   expect(card).toMatch(/\[`arena`\]\(\.\.\/\.\.\/arena\/SKILL\.md\) Phase C \(Cross-judge\)/);
   const arena = readFileSync(join(pack, "arena", "SKILL.md"), "utf8");
-  const frame = arena.split(/^## /m).find(section => section.startsWith("Phase A: Frame\n"));
+  const frame = arena.split(/^##+ /m).find(section => section.startsWith("Phase A: Frame\n"));
   expect(stepsOf(frame ?? "")[2]).toMatch(/^3\. Pick the runners\./);
-  expect(arena).toMatch(/^## Phase C: Cross-judge$/m);
+  expect(arena).toMatch(/^### Phase C: Cross-judge$/m);
 });
 
 test("large refactors and work no card fits are offered to the principal as figure-it-out", () => {
