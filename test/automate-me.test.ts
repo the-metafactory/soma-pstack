@@ -123,8 +123,18 @@ test("the probe proposal routes only multi-slice signals and applies nothing", (
   for (const slice of slices) expect(Object.keys(slice).sort()).toEqual(["from", "pointers", "slice", "to", "turns"]);
 });
 
-const [[slugCommand, codexCommand], [claudeCheck, piCheck]] = [...skill.matchAll(/```sh\n([^\n]+)\n([^\n]+)\n```/g)]
-  .map(block => block.slice(1)) as [[string, string], [string, string]];
+function commandsUnder(heading: string, expectedCount: number): string[] {
+  const section = skill.split(`#### ${heading}\n`)[1]?.split(/^#{1,4} /m)[0];
+  const blocks = [...(section ?? "").matchAll(/```sh\n([\s\S]*?)\n```/g)];
+  expect(blocks.length, heading).toBe(1);
+  const commands = blocks[0]![1]!.split("\n");
+  expect(commands.length, heading).toBe(expectedCount);
+  return commands;
+}
+
+const [slugCommand, codexCommand] = commandsUnder("Store commands", 2) as [string, string];
+const [claudeCheck, piCheck] = commandsUnder("Workspace checks", 2) as [string, string];
+const [codexEligibility] = commandsUnder("Codex session eligibility", 1) as [string];
 
 function check(command: string, rows: object[]): string {
   const file = join(mkdtempSync(join(tmpdir(), "automate-me-check-")), "session.jsonl");
@@ -155,7 +165,7 @@ test("the workspace check covers the default stores only; a file the principal n
   expect(namedGuard).toContain("not the default stores");
   expect(namedGuard).toContain("Every other guard still applies.");
   expect(skill).toContain("A file from a default store whose check prints nothing or another path stays unread.");
-  expect(skill).toContain("A file the principal names skips the check");
+  expect(skill).toContain("A file the principal names skips only the workspace comparison");
 
   const cwd = "/work/a-b";
   const sessionRows = [{ type: "user", content: "hello" }];
@@ -190,4 +200,24 @@ test("the Codex filter prints only a top-level session's cwd", () => {
     return [name, run.stdout.toString().trim()];
   }));
   expect(printed).toEqual({ cli: "/work/a", exec: "/work/b", guardian: "", review: "", threadOnly: "", notMeta: "" });
+});
+
+test("named Codex files skip only workspace matching and still exclude subagent sessions", () => {
+  expect(skill).toContain("For every Codex file, including a principal-named file, run this eligibility check before reading its turns");
+  expect(skill).toContain("Skip the file if the check fails, even when the principal named it");
+  const cases: [object, boolean][] = [
+    [{ type: "session_meta", payload: { source: "cli", cwd: "/elsewhere" } }, true],
+    [{ type: "session_meta", payload: { source: "exec" } }, true],
+    [{ type: "session_meta", payload: { source: { subagent: { other: "guardian" } }, cwd: "/elsewhere" } }, false],
+    [{ type: "session_meta", payload: { source: { subagent: "review" } } }, false],
+    [{ type: "session_meta", payload: { source: "exec", thread_source: "subagent" } }, false],
+    [{ type: "response_item", payload: { role: "user", content: "agent-written prompt" } }, false],
+  ];
+  for (const [row, eligible] of cases) {
+    const file = join(mkdtempSync(join(tmpdir(), "automate-me-named-codex-")), "session.jsonl");
+    writeFileSync(file, JSON.stringify(row) + '\n{"type":"event_msg"}\n');
+    const run = Bun.spawnSync(["bash", "-c", codexEligibility], { env: { ...process.env, FILE: file }, stdout: "pipe", stderr: "pipe" });
+    expect(run.exitCode === 0, JSON.stringify(row)).toBe(eligible);
+    expect(run.stdout.toString()).toBe("");
+  }
 });
