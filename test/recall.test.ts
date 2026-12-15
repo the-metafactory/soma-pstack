@@ -24,7 +24,7 @@ test("recall retains Soma's routing and description", () => {
   expect(frontmatter).not.toHaveProperty("disable-model-invocation");
 });
 
-test("recall pins the upstream member at b5e70a6 and inventories its files", () => {
+test("recall pins the upstream member at b5e70a6 and ships exactly its member inventory", () => {
   expect(manifest).toMatchObject({
     upstream: {
       repo: "cursor/plugins",
@@ -38,9 +38,8 @@ test("recall pins the upstream member at b5e70a6 and inventories its files", () 
       ]),
     },
   });
-  const upstreamFiles = ["SKILL.md"];
   const present = files(member).map(file => relative(member, file));
-  for (const file of upstreamFiles) expect(present, file).toContain(file);
+  expect(present.sort()).toEqual(["SKILL.md", "arc-manifest.yaml", "references/port.md"]);
   const port = readFileSync(join(member, "references/port.md"), "utf8");
   expect(port).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
   expect(skill.trimEnd().split("\n").pop()).toStartWith("Source: ported from pstack");

@@ -46,12 +46,12 @@ Own record:
 
 - `soma algorithm list` unfiltered; matching titles lead to `soma algorithm show --id <run-id>` for goals, decisions, verification and learnings.
 - `soma memory search --query "<topic>"` for promoted knowledge.
-- Claude Code transcripts: `~/.claude/projects/<slug>/<session-id>.jsonl`, one message per line. The slug replaces every `/` in the project path with `-`, including the leading slash. Other substrates use their session store, or are reported unavailable.
+- Claude Code transcripts: `~/.claude/projects/<slug>/<session-id>.jsonl`, one message per line. The slug replaces every `/` and every `.` in the project path with `-`, including the leading slash, so a dotted path such as a `.worktrees` checkout resolves. Other substrates use their session store, or are reported unavailable.
 - `ls -t` orders transcript candidates by modification time. Topic search narrows the relevant regions before reading.
 
 Shared record, searched in each repository the topic touches:
 
-- Source control and tracker: `gh issue list --search "<topic>"`, `gh pr list --state all --search "<topic>"`, `git log --oneline --since=<window> -- <paths>`, `git log --grep=<topic>` and `git log --grep=Revert`.
+- Source control and tracker: `gh issue list --search "<topic>"`, `gh pr list --state all --search "<topic>"`, `git log --oneline --since=<window> -- <paths>`, `git log --oneline --since=<window> --grep=<topic>` and `git log --oneline --grep=Revert -- <paths>`.
 - Work graph, when the topic has a map: `soma graph frontier <map>`, `soma graph decisions <map>`, `soma graph node <id>`.
 - Chat: available read-only chat tools. For Discord, `discord channels`, `discord threads`, `discord read --channel <name> --limit 50`, `discord read --thread <name-or-id> --limit 50`. Record the channels, threads and actual date range reached; a partial window is a gap.
 - Long-form docs: repository `docs/`, ADRs, `GLOSSARY.md`, `CONTEXT.md`, `README.md`, `CHANGELOG.md` and release notes, searched with `rg`. For SWITCH work, Confluence read tools include `confluence search 'text ~ "<topic>" and type = page' --limit 20`, `confluence get <pageId>`, `confluence comments <pageId>`.
