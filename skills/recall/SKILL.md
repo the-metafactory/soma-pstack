@@ -33,7 +33,7 @@ A tight current-state brief on the topic: where the work stands, what was tried 
 The brief stays tight and on-topic. Its order and format are:
 
 - **Capsule.** At most 5 bullets: what this work is and where it stands overall.
-- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[committed, unpushed <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, `[planned, not started]`.
+- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[committed, unpushed <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, `[planned, not started]`, `[status unknown]`. A review or thread whose status the evidence does not establish takes `[status unknown]` and names the missing record; `[planned, not started]` needs evidence that no work began, and an absent result or tally is not that evidence.
 - **Problems.** At most 5 recurring problems, including symptoms users still report and fixes that shipped and were reverted.
 - **Next move.** The single most useful next action, concrete.
 - **Sources.** One line per source: own record (Algorithm runs, Soma memory, transcripts), git and `gh`, work graph, chat, long-form docs, error tracking. Each says `swept` with the search and findings (including null results), or `not reached` with the reason: command and error, `not installed`, `not SWITCH work`, `no source in this pack`, or `no named target`. No source is omitted.

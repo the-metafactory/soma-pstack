@@ -63,6 +63,14 @@ test("recall owns source investigators and keeps Soma's source coverage and evid
   expect(skill).toContain("`git fetch` is the sole exception");
 });
 
+test("recall reports a review of unknown status as unknown, never as not started", () => {
+  const threads = /^- \*\*Threads\.\*\* (.+)$/m.exec(skill)?.[1] ?? "";
+  expect(threads).toContain("`[status unknown]`");
+  expect(threads).toContain("takes `[status unknown]` and names the missing record");
+  expect(threads).toContain("`[planned, not started]` needs evidence that no work began");
+  expect(threads).toContain("an absent result or tally is not that evidence");
+});
+
 test("recall accounts for swept, absent and unavailable sources", () => {
   const sources = /^- \*\*Sources\.\*\* (.+)$/m.exec(skill)?.[1] ?? "";
   expect(sources).toContain("One line per source");
