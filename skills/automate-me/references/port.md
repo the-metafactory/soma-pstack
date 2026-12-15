@@ -5,7 +5,7 @@ The MIT notice is in [NOTICE.md](../../../NOTICE.md).
 
 The upstream directory contains only `SKILL.md`, which is present here. No upstream file is omitted or deleted. Since the previous pin, upstream removed only the choice of fast or standard speed for mining subagents. The prior Soma port already omitted that choice.
 
-`Ideal result` holds the text confirmed in the [S18-pre resolution](https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506) verbatim. The principal's ruling of 2026-12-11 on [node 84](https://github.com/the-metafactory/soma-pstack/issues/84) scopes it: a proposal across the four Soma home surfaces is the default, and the personal mode skill is the result only when the principal explicitly asks for one.
+`Ideal result` and `Result of a requested mode skill` together hold the text confirmed in the [S18-pre resolution](https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506) verbatim, split under two headings because of `test/ideal-result-section.test.ts`. The principal's ruling of 2026-12-11 on [node 84](https://github.com/the-metafactory/soma-pstack/issues/84) scopes it: a proposal across the four Soma home surfaces is the default, and the personal mode skill is the result only when the principal explicitly asks for one.
 
 The Soma adaptation from main is retained:
 
