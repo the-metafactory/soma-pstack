@@ -19,7 +19,11 @@ function files(directory: string): string[] {
 }
 
 function phase(letter: string): string {
-  return skill.split(`## Phase ${letter}:`)[1]!.split("\n## ")[0]!;
+  return skill.split(`\n### Phase ${letter}:`)[1]!.split(/\n##+ /)[0]!;
+}
+
+function section(title: string): string {
+  return skill.split(`\n## ${title}\n`)[1]!.split("\n## ")[0]!;
 }
 
 test("arena runs only when asked, with a /arena trigger", () => {
@@ -32,13 +36,24 @@ test("arena pins the upstream file and is listed in the root manifest", () => {
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
     path: "pstack/skills/arena/SKILL.md",
-    commit: "c742dd61706fbacc1b95f1a20b7b988cf096ce6c",
+    commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
   });
   expect(root.artifacts.map((entry: { path: string }) => entry.path)).toContain("skills/arena");
 });
 
+test("arena carries the confirmed ideal result", () => {
+  expect(section("Ideal result").trim()).toBe(
+    "Several independent candidates produce the same artifact from one prompt; a judge from another model vendor scores them against a rubric fixed before fan-out; the delivered artifact is the picked base with the strongest parts of the others grafted in, verified after the graft.",
+  );
+});
+
+test("arena keeps model names inside the model-qualified route notes", () => {
+  const outside = skill.replace(section("Route notes (model: opus, fable)"), "").replace("## Route notes (model: opus, fable)", "");
+  expect(outside).not.toMatch(/\b(opus|sonnet|haiku|fable)\b/i);
+});
+
 test("arena keeps upstream's phase letters and names, which other skills cite", () => {
-  const headings = [...skill.matchAll(/^## Phase ([A-Z]): (.+)$/gm)].map(match => `${match[1]} ${match[2]}`);
+  const headings = [...skill.matchAll(/^### Phase ([A-Z]): (.+)$/gm)].map(match => `${match[1]} ${match[2]}`);
   expect(headings).toEqual(["A Frame", "B Fan out", "C Cross-judge", "D Pick a base", "E Graft", "F Verify"]);
   for (const step of [1, 2, 3, 4]) expect(phase("A")).toContain(`\n${step}. `);
 });
@@ -46,11 +61,24 @@ test("arena keeps upstream's phase letters and names, which other skills cite", 
 test("arena's default roster spans two families with a codex seat, and the principal can replace it", () => {
   const runners = phase("A").split("\n3. ")[1]!.split("\n4. ")[0]!;
   expect(runners).toMatch(/roster the principal names/i);
-  expect(runners).toMatch(/three candidates in parallel, so they span two model families/);
-  expect(runners.match(/`(opus|fable|codex exec)`/g)?.slice(0, 3)).toEqual(["`opus`", "`fable`", "`codex exec`"]);
-  expect(runners).toMatch(/codex` is missing or fails to start, run without it and say the roster lost its second family/);
-  expect(runners).toMatch(/fewer than two/);
-  expect(runners).toMatch(/never write a candidate yourself/i);
+  expect(runners).toMatch(/three candidates in parallel, spanning two model families/);
+  expect(runners).toMatch(/at least two runners/);
+  const roster = section("Route notes (model: opus, fable)");
+  expect(roster.match(/`(opus|fable|codex exec)`/g)?.slice(0, 3)).toEqual(["`opus`", "`fable`", "`codex exec`"]);
+  expect(roster).toMatch(/codex` is missing or fails to start, run without it and say the roster lost its second family/);
+});
+
+test("the binding rules sit under Guards, so they hold on any route", () => {
+  const guards = section("Guards");
+  expect(guards).toMatch(/never write a candidate yourself/i);
+  expect(guards).toMatch(/stop and say the arena cannot run here/);
+  expect(guards).toContain("[scripts/codex-sandbox.ts](scripts/codex-sandbox.ts)");
+  expect(guards).toMatch(/Never pass its prompt inline/);
+  expect(guards).toMatch(/judge is never from the parent's vendor/);
+  expect(guards).toMatch(/never label a judge from the parent's vendor as cross-family/i);
+  expect(guards).toMatch(/skip the judge/);
+  expect(guards).toMatch(/already authenticated CLI/);
+  expect(guards).toMatch(/Leave the candidate worktrees and branches in place/);
 });
 
 // What the profile allows and the header check are tested on the script itself, in test/codex-sandbox.test.ts.
@@ -58,7 +86,6 @@ test("the codex runner starts through the sandbox script, writable only in its d
   const fanOut = phase("B");
   const command = /```sh\n([\s\S]*?)```/.exec(fanOut)![1]!.replace(/\\\n\s*/g, " ");
   expect(existsSync(join(member, "scripts", "codex-sandbox.ts"))).toBe(true);
-  expect(fanOut).toContain("[scripts/codex-sandbox.ts](scripts/codex-sandbox.ts)");
   expect(command).toContain("bun <arena-skill-dir>/scripts/codex-sandbox.ts exec --sandbox workspace-write --profile arena");
   expect(command).toContain("--deny /tmp/arena-<slug>/rubric.md");
   expect(command).toContain("-C /tmp/arena-<slug>/candidate-<n>");
@@ -67,7 +94,6 @@ test("the codex runner starts through the sandbox script, writable only in its d
   expect(command).toContain("--session /tmp/arena-<slug>-codex/session-<n>.txt");
   expect(command).not.toMatch(/network|danger|--full-auto|--read/);
   expect(fanOut).toMatch(/`approval: never` and `sandbox: workspace-write \[workdir\]`/);
-  expect(fanOut).toMatch(/Never pass the prompt inline/);
   expect(phase("A")).toMatch(/never a linked worktree/);
 });
 
@@ -80,25 +106,23 @@ test("worktree candidates hand back a commit and the judge reads one labeled tre
   expect(phase("C")).toMatch(/codex-sandbox\.ts exec --sandbox read-only -C \/tmp\/arena-<slug> /);
 });
 
-test("arena's judge is never the parent's family and is skipped rather than faked", () => {
+test("arena's codex judge is confined, blind to model identity and limited to declared hosts", () => {
   const judge = phase("C");
-  expect(judge).toMatch(/judge is never from the parent's family/);
+  expect(judge).toMatch(/from a vendor other than the parent's/);
   const command = /`(bun <arena-skill-dir>\/scripts\/codex-sandbox\.ts exec --sandbox read-only[^`]*)`/.exec(judge)![1]!;
   expect(command).toContain("-C /tmp/arena-<slug> ");
   expect(command).toContain("-o /tmp/arena-<slug>-codex/judge-verdict.md");
   expect(command).toContain("--prompt /tmp/arena-<slug>-codex/judge-prompt.md");
   expect(command).toContain("--session /tmp/arena-<slug>-codex/judge-session.txt");
   expect(judge).toMatch(/`approval: never` and `sandbox: read-only`/);
-  expect(judge).toMatch(/skip the judge/);
-  expect(judge).toMatch(/never label a judge from the parent's family as cross-family/i);
-  expect(judge).toMatch(/judge shares a family with one candidate/);
+  expect(judge).toMatch(/judge may share a family with one candidate/);
   expect(judge).toMatch(/Do not look for a third family/);
   expect(judge).toMatch(/only by label, never by model/);
   expect(judge).toMatch(/Phase D scoring is the check/);
-  expect(judge).toMatch(/Record in the synthesis note which candidate the judge shared a family with/);
-  for (const host of judge.match(/`api\.[a-z.]+`/g)!) expect(manifest.capabilities.network.map((entry: { host: string }) => `\`${entry.host}\``)).toContain(host);
-  const hosts = manifest.capabilities.network.map((entry: { host: string }) => entry.host).sort();
+  expect(section("Outputs")).toContain("the candidate the judge shared a family with");
+  const hosts: string[] = manifest.capabilities.network.map((entry: { host: string }) => entry.host).sort();
   expect(hosts).toEqual(["api.anthropic.com", "api.openai.com"]);
+  for (const host of hosts) expect(section("Guards")).toContain(`\`${host}\``);
 });
 
 const citations = [...skill.matchAll(/`(the-algorithm\/references\/principles\/[^`]+)`/g)].map(match => match[1]!);
@@ -154,10 +178,32 @@ test("the default-roster probe ran a codex seat and records the judge's shared f
   expect(readdirSync(run).filter(name => /^candidate-\d+$/.test(name)).length).toBe(3);
 });
 
-test("arena carries no pstack-host vocabulary outside the upstream pin and source note", () => {
-  const banned = /cursor|Task tool|subagent_type|generalPurpose|pstack-models\.mdc|poteto-mode|grok-|composer-|mcps\//i;
+// Reads upstream's own file list, so it runs only where a cursor/plugins clone is named.
+const upstreamRepo = process.env.PSTACK_UPSTREAM_REPO;
+test.skipIf(upstreamRepo === undefined)("every upstream arena file is present or listed in references/port.md", () => {
+  const prefix = "pstack/skills/arena/";
+  const tree = Bun.spawnSync(["git", "-C", upstreamRepo!, "ls-tree", "-r", "--name-only", manifest.upstream.commit, "--", prefix]);
+  expect(tree.exitCode, tree.stderr.toString()).toBe(0);
+  const upstream = tree.stdout.toString().split("\n").filter(Boolean).map(path => path.slice(prefix.length));
+  expect(upstream).toContain("SKILL.md");
+  const port = readFileSync(join(member, "references", "port.md"), "utf8");
+  expect(upstream.filter(file => !existsSync(join(member, file)) && !port.includes(`\`${file}\``))).toEqual([]);
+});
+
+test("arena names no Cursor-only surface outside the upstream pin and source note", () => {
+  const banned = /cursor|\bTask tool\b|\bTask\(|subagent_type|\breadonly\s*[:=]|generalPurpose|pstack-models\.mdc|poteto-mode|grok-|composer-|gemini-|mcps\//i;
   for (const file of files(member)) {
-    const text = readFileSync(file, "utf8").replace("repo: cursor/plugins", "");
+    const text = readFileSync(file, "utf8")
+      .replace(/^  repo: cursor\/plugins$/gm, "")
+      .replace(/^Source: `cursor\/plugins`,/gm, "Source:");
     expect(banned.test(text), file).toBe(false);
+    // `readonly` is also a TypeScript keyword, so the bare word is banned in prose only.
+    if (file.endsWith(".md")) expect(/\breadonly\b/i.test(text), file).toBe(false);
   }
+});
+
+test("arena ends with a one-line source note naming the file and commit", () => {
+  expect(skill.trimEnd().split("\n").pop()).toStartWith(
+    "Source: ported from pstack `pstack/skills/arena/SKILL.md` at commit b5e70a6cd5086d029e369b7c46c1852b396912a5",
+  );
 });

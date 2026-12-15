@@ -10,6 +10,8 @@ paths: ["**/*.ts", "**/*.tsx"]
 
 TypeScript changes represent domain states with the simplest total type, validate external data at the boundary, reuse types from their owner and handle variants exhaustively. The code and evidence use real interfaces where practical, and diagnostics carry useful context.
 
+## Rules
+
 Read the **type-system-discipline** principle (`references/principles/type-system-discipline.md` in the Soma `the-algorithm` skill) first.
 
 | Rule | Summary |

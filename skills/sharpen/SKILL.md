@@ -25,12 +25,16 @@ I want a deeper version of this task, not a bigger one. Before rewriting it, do 
 
 Then rewrite my prompt to ask for exactly that.
 
-Leave choices that are mine to make open instead of deciding them.
+Have the rewritten prompt ask the agent to prototype any choice an experiment can settle and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.
+
+## Ideal result
+
+A rewritten prompt that asks for a deeper version of the task, not a bigger one: what a top professional would do, the rawest material, the specific methods and tools, and an outside check that shows the result is right. It asks to prototype choices an experiment can settle and leaves preference choices to the principal.
 
 ## Output
 
 - Answer the four points under four headings, in that order. Do not start the task itself.
 - Follow them with the rewritten prompt.
-- A choice the principal stated (a tool, a scope, a format, a deadline, a name) stays in the rewrite as stated. A choice the original left unmade stays unmade: the rewrite lists it as an open question for the principal instead of picking an answer.
+- A choice the principal stated (a tool, a scope, a format, a deadline, a name) stays in the rewrite as stated. A choice the original left unmade stays unmade: the rewrite does not pick an answer. If an experiment can settle it, the rewrite asks for a prototype and a recommendation; otherwise it lists it as an open question for the principal.
 
-Source: ported from pstack `pstack/skills/sharpen/SKILL.md` at commit c742dd61706fbacc1b95f1a20b7b988cf096ce6c. Changed: triggers added, `disable-model-invocation` dropped, and the Output section added. The upstream text above it is verbatim.
+Source: ported from pstack `pstack/skills/sharpen/SKILL.md` at commit b5e70a6cd5086d029e369b7c46c1852b396912a5. Changed: triggers added, `disable-model-invocation` dropped, and the Ideal result and Output sections added. The upstream text above them is verbatim.
