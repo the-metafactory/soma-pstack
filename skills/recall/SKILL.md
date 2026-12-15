@@ -24,41 +24,57 @@ triggers:
 
 # Recall
 
-**Before you start or resume work, rebuild the principal's recent working context and hand back a tight capsule of where things stand and what to do next.**
+## Ideal result
 
-Keep it tight and on-topic. Read only what the in-scope threads need, then stop.
+A tight current-state brief on the topic: where the work stands, what was tried and did not hold, what is still reported, and the next step, drawn from the principal's own session history, live state and the shared record (source control, tracker, docs), each claim with its source.
 
-Context lives in two records. Your own record holds what you did and decided: Algorithm runs, Soma memory, session transcripts. The shared record holds what happened around the same code under other names: issues users keep reporting, fixes that shipped and were reverted, graph nodes, review comments. A feature with a long bug tail keeps most of its story in the shared record, so do not rebuild it from your own record alone.
+## Brief format
 
-## Steps
-
-1. **Classify, then route.** One specific prior session to resume is the `session-pickup` playbook card or a `handoff` document, not this. "What changed since my last message" is the `cup` alias. Turning a habit into a durable skill is `skill-manage`. Recall loads working context across recent sessions before you act. If the principal already gave a full state capsule (paths, branch, the change), use it and skip the mining.
-2. **Lock the scope before searching.** Pin the window (default the last 7 days), the topic if named, and the workspace (default the active project; never read another project's transcripts unless asked). Name every repo the topic touches: skill and doctrine work also lives in `~/.soma`. State the scope back. Never quietly turn "all" into "recent N".
-3. **Mine your own record.** Sources, in this order:
-   - `soma algorithm list` (unfiltered; pick matches by title) then `soma algorithm show --id <run-id>` for runs matching the topic: goal, checkpoints, decisions, verification, learnings.
-   - `soma memory search --query "<topic>"` for promoted learnings and knowledge.
-   - Session transcripts of the active project. Claude Code keeps them as `~/.claude/projects/<slug>/<session-id>.jsonl`, where `<slug>` is the project path with every `/` turned into `-` (so `/home/you/proj` is `-home-you-proj`); each line is one message. Other substrates: use their session store, or skip and say so. Order candidates by modification time (`ls -t`), never by file name. Grep the topic first, then read only the matching sessions and only their relevant regions. Skip the current session and obvious noise (sub-agent, eval and test sessions). A topic named in the projected rules (`POLICY.md`, `MEMORY.md`) matches every session that loaded them; count only hits outside the injected context.
-   For more than two transcripts, fan out: one sub-agent per slice on a cheap, fast model. Each returns one block per session: topic, the principal's goal, decisions, open threads, struggles and corrections, artifacts (PRs, issues, branches, graph nodes), each citing the session id. Raw transcripts stay in the sub-agents; the main thread gets only their findings.
-4. **Sweep the shared record** whenever the topic names a feature, file, subsystem, area or bug. This is the default; "my work on X" does not exempt it. Ask "what is the current state, what has been tried and did not hold, what are users still reporting". Sweep these sources:
-   - **Git and `gh`:** `gh issue list --search "<topic>"` and `gh pr list --state all --search "<topic>"` in the repos involved; `git log --oneline --since=<window>` with `-- <paths>` or `--grep=<topic>`, and reverts (`git log --grep=Revert`), in each named repo.
-   - **Work graph:** `soma graph frontier <map>` and `soma graph decisions <map>` if the topic has a map.
-   - **Chat, long-form docs, error tracking:** the `Facts and gotchas` section of the `why` skill's `SKILL.md`, beside this skill's directory, names where each is read. Read that section and use its sources read-only; do not restate its commands here. Chat is Discord. Long-form docs is the repository's `docs/`, ADRs and glossary, plus Confluence for SWITCH work. Error tracking has no source: it is always unreachable, and the brief says so. Apply the time window from step 2, and read a channel, thread or page only as far as the topic needs. If the `why` skill is not installed, chat and docs are unreachable for that reason; say so and do not write substitute commands.
-   Run the sweep in parallel with step 3. Null results are findings. A source that is missing, unauthenticated or unreachable is skipped, not retried in a loop, and recorded with the command and its error. Skip this step only for pure activity recall with no named target ("what did I do this week"); the Sources line then says `not reached: no named target`.
-5. **Verify against live state.** Check every PR, branch, issue and node the mining surfaced with `git`, `gh` and `soma graph node`. Recall writes nothing; `git fetch` is the one allowed exception. When the answer hinges on what an agent actually did (tools run, files read, errors hit), read the full transcript, not a summary.
-6. **Write the brief** to the contract below. Group by thread. Stay on the named topic.
-
-## Output contract
-
-Capsule, then threads, then problems, then next move, then sources. Deeper detail goes below or is cut.
+The brief stays tight and on-topic. Its order and format are:
 
 - **Capsule.** At most 5 bullets: what this work is and where it stands overall.
-- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[committed, unpushed <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, `[planned, not started]`. Tag every thread; an untagged thread is not done.
-- **Problems.** At most 5, the recurring ones. Include symptoms users keep reporting and any fix that shipped and was reverted, so the next attempt starts where the last one failed.
+- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[committed, unpushed <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, `[planned, not started]`, `[status unknown]`. A review or thread whose status the evidence does not establish takes `[status unknown]` and names the missing record; `[planned, not started]` needs evidence that no work began, and an absent result or tally is not that evidence.
+- **Problems.** At most 5 recurring problems, including symptoms users still report and fixes that shipped and were reverted.
 - **Next move.** The single most useful next action, concrete.
-- **Sources.** Last, one line per source: your own record (Algorithm runs, Soma memory, transcripts), git and `gh`, the work graph, chat, long-form docs and error tracking. Each line says `swept` with what was searched and what it found (a null result is a finding), or `not reached` with the reason: the command and its error, "not installed", "not SWITCH work", or "no source in this pack". Never leave a source off the list.
+- **Sources.** One line per source: own record (Algorithm runs, Soma memory, transcripts), git and `gh`, work graph, chat, long-form docs, error tracking. Each says `swept` with the search and findings (including null results), or `not reached` with the reason: command and error, `not installed`, `not SWITCH work`, `no source in this pack`, or `no named target`. No source is omitted.
 
-An adjacent feature or ticket stays out unless it blocks this one. When capsule and threads outgrow a screen, cut detail before cutting threads. Cite own-record findings by run id or session id and shared-record findings by source (PR #, issue, node, commit, Discord channel or thread, Confluence page). Follow the communication contract. Before the brief leaves the session (an issue, a PR, a doc), run the `humanizer` skill and strip private context.
+When capsule and threads outgrow a screen, cut detail before cutting threads. Cite own-record claims by run or session id; shared-record claims by PR, issue, node, commit, chat permalink or page. The reply contains the brief itself. A file is produced only when the principal names one.
 
-**Reply:** the brief, to the contract above, in the reply itself. Write it to a file only when the principal names one.
+## Tools
+
+Own record:
+
+- `soma algorithm list` unfiltered; matching titles lead to `soma algorithm show --id <run-id>` for goals, decisions, verification and learnings.
+- `soma memory search --query "<topic>"` for promoted knowledge.
+- Claude Code transcripts: `~/.claude/projects/<slug>/<session-id>.jsonl`, one message per line. The slug replaces every character of the project path that is not a letter or digit with `-`, including the leading slash. If that directory does not exist, find it by matching the transcripts' recorded `cwd` field against the project path (for example `rg -l` on the first lines under `~/.claude/projects/*/`) before reporting transcripts unavailable. Other substrates use their session store, or are reported unavailable.
+- `ls -t` orders transcript candidates by modification time. Topic search narrows the relevant regions before reading.
+
+Shared record, searched in each repository the topic touches:
+
+- Source control and tracker: `gh issue list --search "<topic>"`, `gh pr list --state all --search "<topic>"`, `git log --oneline --since=<window> -- <paths>`, `git log --oneline --since=<window> --grep=<topic>` and `git log --oneline --grep=Revert -- <paths>`.
+- Work graph, when the topic has a map: `soma graph frontier <map>`, `soma graph decisions <map>`, `soma graph node <id>`.
+- Chat: available read-only chat tools. For Discord, `discord channels`, `discord threads`, `discord read --channel <name> --limit 50`, `discord read --thread <name-or-id> --limit 50`. Record the channels, threads and actual date range reached; a partial window is a gap.
+- Long-form docs: repository `docs/`, ADRs, `GLOSSARY.md`, `CONTEXT.md`, `README.md`, `CHANGELOG.md` and release notes, searched with `rg`. For SWITCH work, Confluence read tools include `confluence search 'text ~ "<topic>" and type = page' --limit 20`, `confluence get <pageId>`, `confluence comments <pageId>`.
+- Error tracking: no source in this pack. Report it as `not reached` rather than substituting another source.
+
+## Guards
+
+Recall writes nothing. `git fetch` is the sole exception for checking live repository state. Do not post chat messages, change tracker or graph state, publish pages or write memory. Before a brief leaves the session, strip private context and use the `humanizer` skill for the prose pass.
+
+Scope includes the topic, time window (default last 7 days), active workspace and named repositories; state it back. Never read another project's transcripts unless asked, or quietly turn "all" into "recent N". Skill and doctrine topics can also touch `~/.soma`. Adjacent work stays out unless it blocks the topic.
+
+A specific prior session belongs to the `session-pickup` playbook or a `handoff`; "what changed since my last message" belongs to `cup`; turning habits into a durable skill belongs to `automate-me`. A supplied full state capsule (paths, branch, change) makes mining unnecessary.
+
+For more than two transcripts, independent subagents take corpus slices; raw transcripts stay with them. Each returns one block per session: topic, principal's goal, decisions, open threads, struggles and corrections, artifacts, and session id. Skip the current session and subagent, eval and test noise. Topic hits inside injected rules such as `POLICY.md` or `MEMORY.md` are not evidence of work on that topic.
+
+A named feature, file, subsystem, area or bug requires the shared record, even for "my work on X". One investigator per available shared-record source runs in parallel with own-record mining, with access to the source's read tools. Each answers: what is the current state, what was tried and did not hold, what are users still reporting? Only pure activity recall with no named target skips this sweep; its Sources lines say `not reached: no named target`.
+
+Null results are findings. A missing, unauthenticated or unreachable source is recorded with the command and error, then skipped without retry loops. Confluence is scoped to SWITCH work; local docs remain available independently. No investigator is spawned for error tracking while this pack has no source for it.
+
+Claims about PRs, branches, issues and nodes require live `git`, `gh` or graph evidence. Claims about what an agent actually did require the full transcript, not a summary or trimmed copy.
+
+## Facts and gotchas
+
+Own history records what the principal and assistant did and decided. The shared record holds reports, incidents, prior fixes, reverts and review discussions under other names. A feature's bug history often lives there; own transcripts alone cannot establish it.
 
 Source: ported from pstack (MIT, © 2026 Lauren Tan); upstream pin in arc-manifest.yaml.

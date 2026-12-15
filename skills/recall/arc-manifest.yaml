@@ -11,14 +11,13 @@ author:
 upstream:
   repo: cursor/plugins
   path: pstack/skills/recall/SKILL.md
-  commit: c742dd61706fbacc1b95f1a20b7b988cf096ce6c
+  commit: b5e70a6cd5086d029e369b7c46c1852b396912a5
 capabilities:
   filesystem:
     read:
       - "./**"
       - "~/.claude/projects/**"
       - "~/.soma/**"
-      - "~/.claude/skills/why/**"
     # git fetch updates repository metadata; the brief itself is read-only.
     write:
       - "./.git/**"
@@ -28,9 +27,9 @@ capabilities:
     - host: github.com
       reason: Fetch the repository's GitHub remote to verify live state.
     - host: confluence.switch.ch
-      reason: Read Confluence pages for SWITCH work through the long-form docs source the why skill names.
+      reason: Read Confluence pages for SWITCH work through read-only Confluence tools.
     - host: discord.com
-      reason: Read channel and thread history through the chat source the why skill names.
+      reason: Read channel and thread history through read-only chat tools.
   bash:
     # Unrestricted shell access also reaches caller-selected repositories,
     # git common directories, other session stores and non-GitHub remotes.

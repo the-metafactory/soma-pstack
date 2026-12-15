@@ -1,55 +1,98 @@
 import { expect, test } from "bun:test";
 import { YAML } from "bun";
-import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 
-const skills = resolve(import.meta.dir, "../skills");
-const member = join(skills, "recall");
+const member = resolve(import.meta.dir, "../skills/recall");
 const skill = readFileSync(join(member, "SKILL.md"), "utf8");
-const manifest = YAML.parse(readFileSync(join(member, "arc-manifest.yaml"), "utf8"));
-const sweep = skill.slice(skill.indexOf("4. **Sweep the shared record**"), skill.indexOf("5. **Verify against live state.**"));
+const manifest: unknown = YAML.parse(readFileSync(join(member, "arc-manifest.yaml"), "utf8"));
+const frontmatter: unknown = YAML.parse(/^---\n([\s\S]*?)\n---/.exec(skill)?.[1] ?? "");
 
-test("recall's shared-record sweep covers git, the graph, chat, docs and error tracking", () => {
-  for (const source of ["gh issue list", "git log", "soma graph frontier", "Chat", "long-form docs", "error tracking"]) {
-    expect(sweep, source).toContain(source);
-  }
+function files(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory() ? files(path) : [path];
+  });
+}
+
+test("recall retains Soma's routing and description", () => {
+  expect(frontmatter).toMatchObject({
+    name: "recall",
+    description: expect.stringContaining("Algorithm runs, Soma memory, session transcripts"),
+    triggers: expect.arrayContaining([{ pattern: "/recall", type: "command", priority: 100 }]),
+  });
+  expect(frontmatter).not.toHaveProperty("disable-model-invocation");
 });
 
-test("recall points at the why sources that exist and does not copy them", () => {
-  expect(sweep).toContain("`Facts and gotchas`");
-  const why = readFileSync(join(skills, "why/SKILL.md"), "utf8");
-  const facts = why.slice(why.indexOf("## Facts and gotchas"));
-  for (const source of ["- Chat:", "- Long-form docs:", "error tracking"]) {
-    expect(facts, source).toContain(source);
-  }
-  expect(existsSync(join(member, "references"))).toBe(false);
-  for (const command of ["discord read", "discord threads", "confluence search", "confluence get"]) {
-    expect(skill, command).not.toContain(command);
-  }
+test("recall pins the upstream member at b5e70a6 and ships exactly its member inventory", () => {
+  expect(manifest).toMatchObject({
+    upstream: {
+      repo: "cursor/plugins",
+      path: "pstack/skills/recall/SKILL.md",
+      commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
+    },
+    capabilities: {
+      network: expect.arrayContaining([
+        expect.objectContaining({ host: "discord.com" }),
+        expect.objectContaining({ host: "confluence.switch.ch" }),
+      ]),
+    },
+  });
+  const present = files(member).map(file => relative(member, file));
+  expect(present.sort()).toEqual(["SKILL.md", "arc-manifest.yaml", "references/port.md"]);
+  const port = readFileSync(join(member, "references/port.md"), "utf8");
+  expect(port).toContain("https://github.com/the-metafactory/soma/issues/1245#issuecomment-7599849506");
+  expect(skill.trimEnd().split("\n").pop()).toStartWith("Source: ported from pstack");
 });
 
-test("recall reports each source swept and each not reached, with the reason", () => {
-  const sources = skill.slice(skill.indexOf("- **Sources.**"));
-  expect(sources).toContain("one line per source");
+test("recall carries the principal's confirmed ideal result verbatim", () => {
+  const ideal = /^## Ideal result\n\n([^\n]+)/m.exec(skill)?.[1];
+  expect(ideal).toBe("A tight current-state brief on the topic: where the work stands, what was tried and did not hold, what is still reported, and the next step, drawn from the principal's own session history, live state and the shared record (source control, tracker, docs), each claim with its source.");
+});
+
+test("recall owns source investigators and keeps Soma's source coverage and evidence boundaries", () => {
+  for (const source of ["soma algorithm list", "soma memory search", "gh issue list", "git log", "soma graph frontier", "discord read", "confluence search"]) {
+    expect(skill, source).toContain(source);
+  }
+  expect(skill).toContain("One investigator per available shared-record source");
+  expect(skill).toContain("parallel with own-record mining");
+  expect(skill).toContain("full transcript");
+  expect(skill).toContain("Never read another project's transcripts unless asked");
+  expect(skill).toContain("Recall writes nothing");
+  expect(skill).toContain("`git fetch` is the sole exception");
+});
+
+test("recall reports a review of unknown status as unknown, never as not started", () => {
+  const threads = /^- \*\*Threads\.\*\* (.+)$/m.exec(skill)?.[1] ?? "";
+  expect(threads).toContain("`[status unknown]`");
+  expect(threads).toContain("takes `[status unknown]` and names the missing record");
+  expect(threads).toContain("`[planned, not started]` needs evidence that no work began");
+  expect(threads).toContain("an absent result or tally is not that evidence");
+});
+
+test("recall accounts for swept, absent and unavailable sources", () => {
+  const sources = /^- \*\*Sources\.\*\* (.+)$/m.exec(skill)?.[1] ?? "";
+  expect(sources).toContain("One line per source");
   for (const source of ["own record", "git and `gh`", "work graph", "chat", "long-form docs", "error tracking"]) {
     expect(sources, source).toContain(source);
   }
-  expect(sources).toContain("`swept`");
-  expect(sources).toContain("`not reached`");
-  expect(sources).toContain("no source in this pack");
+  for (const status of ["`swept`", "`not reached`", "command and error", "no source in this pack", "no named target"]) {
+    expect(sources, status).toContain(status);
+  }
 });
 
-test("recall says what happens when the why skill is not installed", () => {
-  expect(sweep).toContain("If the `why` skill is not installed");
-});
-
-test("recall's manifest declares the hosts the chat and docs sweeps reach", () => {
-  const hosts = manifest.capabilities.network.map((entry: { host: string }) => entry.host);
-  expect(hosts).toContain("discord.com");
-  expect(hosts).toContain("confluence.switch.ch");
-});
-
-test("recall still pins the upstream commit and ends with its source note", () => {
-  expect(manifest.upstream.commit).toBe("c742dd61706fbacc1b95f1a20b7b988cf096ce6c");
-  expect(skill.trimEnd().split("\n").pop()).toStartWith("Source: ported from pstack");
-});
+for (const file of files(member)) {
+  const name = relative(member, file);
+  test(`recall rejects Cursor-only surfaces in ${name}`, () => {
+    const text = readFileSync(file, "utf8");
+    expect(/~\/\.cursor\b|\.cursor\/skills\b|pstack-models\.mdc\b|poteto-mode\b|\bgeneralPurpose\b|\bmcps\//i.test(text), name).toBe(false);
+    expect(/\bTask\b/.test(text) && /\b(?:subagent_type|readonly)\b/.test(text), name).toBe(false);
+  });
+  if (file.endsWith(".md")) {
+    test(`recall relative links resolve in ${name}`, () => {
+      for (const [, target] of readFileSync(file, "utf8").matchAll(/\]\((\.[^)#]+)(?:#[^)]*)?\)/g)) {
+        expect(existsSync(resolve(dirname(file), target ?? "")), `${name} -> ${target}`).toBe(true);
+      }
+    });
+  }
+}
