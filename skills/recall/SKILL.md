@@ -46,7 +46,7 @@ Own record:
 
 - `soma algorithm list` unfiltered; matching titles lead to `soma algorithm show --id <run-id>` for goals, decisions, verification and learnings.
 - `soma memory search --query "<topic>"` for promoted knowledge.
-- Claude Code transcripts: `~/.claude/projects/<slug>/<session-id>.jsonl`, one message per line. The slug replaces every `/` and every `.` in the project path with `-`, including the leading slash, so a dotted path such as a `.worktrees` checkout resolves. Other substrates use their session store, or are reported unavailable.
+- Claude Code transcripts: `~/.claude/projects/<slug>/<session-id>.jsonl`, one message per line. The slug replaces every character of the project path that is not a letter or digit with `-`, including the leading slash. If that directory does not exist, find it by matching the transcripts' recorded `cwd` field against the project path (for example `rg -l` on the first lines under `~/.claude/projects/*/`) before reporting transcripts unavailable. Other substrates use their session store, or are reported unavailable.
 - `ls -t` orders transcript candidates by modification time. Topic search narrows the relevant regions before reading.
 
 Shared record, searched in each repository the topic touches:
