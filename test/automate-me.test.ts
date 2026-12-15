@@ -39,6 +39,7 @@ test("automate-me carries the confirmed ideal result, with the mode skill only o
   expect(ideal).toContain("One personal `-mode` skill that states the principal's working conventions, each backed by evidence from their own sessions or their own words, in plain prose, created or updated in place after the principal confirms it.");
   expect(ideal).toContain("A proposal that turns the principal's working conventions into automations on the four Soma home surfaces");
   expect(ideal).toContain("with nothing applied until the principal approves that row.");
+  expect(ideal).toContain("the four Soma home surfaces, each row backed by evidence");
   expect(ideal).toContain("When the principal explicitly asks for a personal mode skill");
   expect(skill).toContain("Propose a personal mode skill only when the principal explicitly asks for one.");
 });
@@ -141,6 +142,24 @@ test("the workspace checks tell apart two workspaces that share a transcript dir
   expect(check(claudeCheck, [{ type: "summary" }])).toBe("");
   expect(check(piCheck, [{ type: "message", cwd: "/work/a-b" }])).toBe("");
   expect(skill).toContain("keep the file only when the check prints exactly `<cwd>`");
+});
+
+test("the workspace check covers the default stores only; a file the principal names is read as named", () => {
+  const guards = skill.split("\n").filter(line => line.startsWith("- "));
+  const defaultGuard = guards.find(line => line.includes("In the default transcript stores, a directory name does not prove the workspace"));
+  expect(defaultGuard).toContain("Run the workspace check under Tools on each session file found there");
+  const namedGuard = guards.find(line => line.includes("designates as the transcript store"));
+  expect(namedGuard).toContain("is read as named, with no workspace check");
+  expect(namedGuard).toContain("not the default stores");
+  expect(namedGuard).toContain("Every other guard still applies.");
+  expect(skill).toContain("A file from a default store whose check prints nothing or another path stays unread.");
+  expect(skill).toContain("A file the principal names skips the check");
+
+  const cwd = "/work/a-b";
+  const sessionRows = [{ type: "user", content: "hello" }];
+  const defaultStoreFile = [{ type: "summary" }, ...sessionRows, { type: "user", cwd: "/work/a/b" }];
+  expect(check(claudeCheck, defaultStoreFile)).not.toBe(cwd);
+  expect(check(claudeCheck, sessionRows)).toBe("");
 });
 
 test("the Claude Code slug command maps every non-alphanumeric character to -", () => {

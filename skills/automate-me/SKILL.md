@@ -25,7 +25,8 @@ One personal `-mode` skill that states the principal's working conventions, each
 - Apply a row only after the principal approves that row explicitly, by its code with a verb: "approve W1". A bare "yes", a code mentioned while discussing it, a reviewer's or your own recommendation, invoking `/automate-me`, or having write access is not approval. The principal may approve a subset or redirect it. In a headless run, leave every row pending and stop before applying. Apply only approved rows.
 - Commit or push the Soma home only when the principal asks.
 - Mine only the active workspace: the directory the session runs in. Never glob across projects; that reads private chats from unrelated work. A worktree of the same repo is a separate workspace and stays out unless the principal names it.
-- A transcript directory name does not prove the workspace: `/work/a-b` and `/work/a/b` share one. Run the workspace check under Tools on each session file, and keep the file only when the check prints exactly `<cwd>`, or the path of a worktree the principal named. Do this before you or a miner reads anything else in it.
+- In the default transcript stores, a directory name does not prove the workspace: `/work/a-b` and `/work/a/b` share one. Run the workspace check under Tools on each session file found there, and keep the file only when the check prints exactly `<cwd>`, or the path of a worktree the principal named. Do this before you or a miner reads anything else in it.
+- A file or directory the principal designates as the transcript store is read as named, with no workspace check, because the principal chose it. This covers only the paths they name, not the default stores. Every other guard still applies.
 - Miners copy no paths, hosts, tokens or other secrets, and quote no more than a few words.
 - Never print or read more of a Codex first line than the `cwd` filter below outputs: it carries the session's full system prompt, workspace roots and account ids.
 
@@ -66,7 +67,7 @@ jq -r 'select(.cwd != null) | .cwd' "$FILE" | head -n1
 head -n1 "$FILE" | jq -r 'select(.type == "session") | .cwd'
 ```
 
-A file whose check prints nothing or another path stays unread. The Codex filter is the check for Codex.
+A file from a default store whose check prints nothing or another path stays unread. The Codex filter is the check for Codex. A file the principal names skips the check; the Codex filter still limits what you print of a first line.
 
 A Codex first line is `session_meta`. The filter prints nothing for a subagent session (a guardian review, a review or a spawned agent), because an agent wrote its prompts.
 
@@ -83,11 +84,11 @@ A route that has worked before. Follow it, shorten it or replace it, as long as 
 
 ### Check what is already there
 
-Read the three file surfaces in full before mining, so you can tell a new rule from one that already exists. Do not read the memory store; Cluster and route searches it per candidate.
+Read the three file surfaces in full before mining, so you can tell a new rule from one that already exists. Do not read the memory store; the Cluster and route step searches it per candidate.
 
 Then confirm the mode with the principal, unless they already said which:
 
-- Update (the default for a repeat run): mine only history newer than the date of the last update (see Commands). Ask the principal then asks what changed or is missing, not what to capture from zero, and the proposal revises existing rules before it adds new ones.
+- Update (the default for a repeat run): mine only history newer than the date of the last update (see Commands). the questions under Ask the principal then cover what changed or is missing, not what to capture from zero, and the proposal revises existing rules before it adds new ones.
 - Fresh (rare): ask why before doing it, since a fresh pass re-proposes rules that already exist.
 
 ### Mine this workspace's history
