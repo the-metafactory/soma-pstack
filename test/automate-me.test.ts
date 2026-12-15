@@ -29,9 +29,21 @@ test("automate-me pins the upstream file and is listed in the root manifest", ()
   expect(manifest.upstream).toEqual({
     repo: "cursor/plugins",
     path: "pstack/skills/automate-me/SKILL.md",
-    commit: "c742dd61706fbacc1b95f1a20b7b988cf096ce6c",
+    commit: "b5e70a6cd5086d029e369b7c46c1852b396912a5",
   });
   expect(root.artifacts.map((entry: { path: string }) => entry.path)).toContain("skills/automate-me");
+});
+
+test("automate-me carries the confirmed ideal result, with the mode skill only on explicit request", () => {
+  const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## )/m.exec(skill)?.[1];
+  const requested = /^## Result of a requested mode skill\n\n([\s\S]*?)(?=\n## )/m.exec(skill)?.[1];
+  expect(ideal).not.toContain("-mode");
+  expect(requested).toContain("One personal `-mode` skill that states the principal's working conventions, each backed by evidence from their own sessions or their own words, in plain prose, created or updated in place after the principal confirms it.");
+  expect(ideal).toContain("A proposal that turns the principal's working conventions into automations on the four Soma home surfaces");
+  expect(ideal).toContain("with nothing applied until the principal approves that row.");
+  expect(ideal).toContain("the four Soma home surfaces, each row backed by evidence");
+  expect(requested).toContain("When the principal explicitly asks for a personal mode skill");
+  expect(skill).toContain("Propose a personal mode skill only when the principal explicitly asks for one.");
 });
 
 test("automate-me routes to the four Soma home surfaces and applies only approved rows", () => {
@@ -48,7 +60,7 @@ test("automate-me routes to the four Soma home surfaces and applies only approve
 
 test("automate-me mines one workspace and names each substrate's store", () => {
   expect(skill).toContain("Never glob across projects");
-  for (const store of ["~/.claude/projects/<slug>/*.jsonl", "~/.codex/sessions/", "~/.pi/agent/sessions/", "agent-transcripts/"]) {
+  for (const store of ["~/.claude/projects/<slug>/*.jsonl", "~/.codex/sessions/", "~/.pi/agent/sessions/"]) {
     expect(skill).toContain(store);
   }
   expect(skill).toContain("say that transcript mining is unsupported there");
@@ -62,8 +74,8 @@ test("automate-me keeps the two-slice bar, the short interview and the covered-r
   expect(skill).toContain("execution miss, not a new rule");
 });
 
-test("automate-me carries none of the upstream tooling names", () => {
-  const banned = /poteto-mode|unslop|create-skill|AskQuestion|\.cursor\/skills|allow_multiple/;
+test("automate-me names no Cursor-only surface and no upstream tooling", () => {
+  const banned = /~\/\.cursor|\.cursor\/skills|pstack-models\.mdc|poteto-mode|subagent_type|\breadonly\b|\bTask\(|generalPurpose|mcps\/|unslop|create-skill|AskQuestion|allow_multiple/;
   for (const path of files(member)) expect(banned.test(readFileSync(path, "utf8")), path).toBe(false);
 });
 
@@ -111,7 +123,46 @@ test("the probe proposal routes only multi-slice signals and applies nothing", (
   for (const slice of slices) expect(Object.keys(slice).sort()).toEqual(["from", "pointers", "slice", "to", "turns"]);
 });
 
-const [slugCommand, codexCommand] = /```sh\n([^\n]+)\n([^\n]+)\n```/.exec(skill)!.slice(1) as [string, string];
+const [[slugCommand, codexCommand], [claudeCheck, piCheck]] = [...skill.matchAll(/```sh\n([^\n]+)\n([^\n]+)\n```/g)]
+  .map(block => block.slice(1)) as [[string, string], [string, string]];
+
+function check(command: string, rows: object[]): string {
+  const file = join(mkdtempSync(join(tmpdir(), "automate-me-check-")), "session.jsonl");
+  writeFileSync(file, rows.map(row => JSON.stringify(row)).join("\n"));
+  const run = Bun.spawnSync(["bash", "-c", command], { env: { ...process.env, FILE: file }, stdout: "pipe", stderr: "pipe" });
+  expect(run.exitCode).toBe(0);
+  return run.stdout.toString().trim();
+}
+
+test("the workspace checks tell apart two workspaces that share a transcript directory", () => {
+  const slug = (path: string) => Bun.spawnSync(["bash", "-c", slugCommand.replace('"$PWD"', `'${path}'`)], { stdout: "pipe" }).stdout.toString();
+  expect(slug("/work/a-b")).toBe(slug("/work/a/b"));
+  for (const cwd of ["/work/a-b", "/work/a/b"]) {
+    expect(check(claudeCheck, [{ type: "summary" }, { type: "user", cwd }, { type: "user", cwd: "/elsewhere" }])).toBe(cwd);
+    expect(check(piCheck, [{ type: "session", cwd }, { type: "message" }])).toBe(cwd);
+  }
+  expect(check(claudeCheck, [{ type: "summary" }])).toBe("");
+  expect(check(piCheck, [{ type: "message", cwd: "/work/a-b" }])).toBe("");
+  expect(skill).toContain("keep the file only when the check prints exactly `<cwd>`");
+});
+
+test("the workspace check covers the default stores only; a file the principal names is read as named", () => {
+  const guards = skill.split("\n").filter(line => line.startsWith("- "));
+  const defaultGuard = guards.find(line => line.includes("In the default transcript stores, a directory name does not prove the workspace"));
+  expect(defaultGuard).toContain("Run the workspace check under Tools on each session file found there");
+  const namedGuard = guards.find(line => line.includes("designates as the transcript store"));
+  expect(namedGuard).toContain("is read as named, with no workspace check");
+  expect(namedGuard).toContain("not the default stores");
+  expect(namedGuard).toContain("Every other guard still applies.");
+  expect(skill).toContain("A file from a default store whose check prints nothing or another path stays unread.");
+  expect(skill).toContain("A file the principal names skips the check");
+
+  const cwd = "/work/a-b";
+  const sessionRows = [{ type: "user", content: "hello" }];
+  const defaultStoreFile = [{ type: "summary" }, ...sessionRows, { type: "user", cwd: "/work/a/b" }];
+  expect(check(claudeCheck, defaultStoreFile)).not.toBe(cwd);
+  expect(check(claudeCheck, sessionRows)).toBe("");
+});
 
 test("the Claude Code slug command maps every non-alphanumeric character to -", () => {
   expect(slugCommand).toContain('"$PWD"');
