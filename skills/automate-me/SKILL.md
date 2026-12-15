@@ -55,12 +55,16 @@ A personal mode skill, when requested, lives at `skills/<handle>-mode/SKILL.md` 
 | Codex | `~/.codex/sessions/YYYY/MM/DD/*.jsonl` is not split by workspace. Read only the `cwd` field of each file's first line, and keep the top-level sessions whose `cwd` equals `<cwd>`. |
 | pi | `~/.pi/agent/sessions/--<path>--/`, where `<path>` is `<cwd>` without its leading `/` and with every `/` replaced by `-`. |
 
+#### Store commands
+
 The Claude Code slug and the Codex filter as commands, where `/srv/work/a.b c - d` gives `-srv-work-a-b-c---d`. `$FILE` is the absolute path of a session file:
 
 ```sh
 printf %s "$PWD" | sed 's/[^A-Za-z0-9]/-/g'
 head -n1 "$FILE" | jq -r 'select(.type == "session_meta" and (.payload.source.subagent? // null) == null and .payload.thread_source != "subagent") | .payload.cwd'
 ```
+
+#### Workspace checks
 
 The workspace check for a Claude Code session, then for a pi session:
 
@@ -69,9 +73,17 @@ jq -r 'select(.cwd != null) | .cwd' "$FILE" | head -n1
 head -n1 "$FILE" | jq -r 'select(.type == "session") | .cwd'
 ```
 
-A file from a default store whose check prints nothing or another path stays unread. The Codex filter is the check for Codex. A file the principal names skips the check; the Codex filter still limits what you print of a first line.
+A file from a default store whose check prints nothing or another path stays unread. The Codex filter is the check for Codex. A file the principal names skips only the workspace comparison; Codex session eligibility still applies.
 
-A Codex first line is `session_meta`. The filter prints nothing for a subagent session (a guardian review, a review or a spawned agent), because an agent wrote its prompts.
+#### Codex session eligibility
+
+For every Codex file, including a principal-named file, run this eligibility check before reading its turns:
+
+```sh
+head -n1 "$FILE" | jq -e 'select(.type == "session_meta" and (.payload.source.subagent? // null) == null and .payload.thread_source != "subagent") | true' >/dev/null
+```
+
+Skip the file if the check fails, even when the principal named it or its directory. A Codex first line is `session_meta`. Subagent sessions (a guardian review, a review or a spawned agent) stay out because an agent wrote their prompts. The eligibility check prints nothing, and the `cwd` filter above remains the only permitted first-line output.
 
 ### Commands
 
