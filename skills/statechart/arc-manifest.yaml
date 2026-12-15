@@ -11,21 +11,24 @@ author:
 upstream:
   repo: cursor/plugins
   path: pstack/skills/statechart/
-  commit: c742dd61706fbacc1b95f1a20b7b988cf096ce6c
+  commit: b5e70a6cd5086d029e369b7c46c1852b396912a5
 capabilities:
   filesystem:
     read:
       - "./**"
     # /tmp holds the spec, config, view module and --out folder, in a scratch folder outside the repo.
     # The mise paths hold the first-run install of Java and TLC (XDG defaults, or MISE_DATA_DIR, MISE_CACHE_DIR and MISE_STATE_DIR when set).
+    # Lean mode runs lake setup-file on a Lake package, which writes .lake/ and may create lake-manifest.json there.
     write:
       - "/tmp/**"
+      - "./**/.lake/**"
+      - "./**/lake-manifest.json"
       - "~/.local/share/mise/**"
       - "~/.cache/mise/**"
       - "~/.local/state/mise/**"
   network:
     - host: github.com
-      reason: First run installs TLC (tla2tools.jar 1.7.4) and Java through mise; skipped when TLA2TOOLS and JAVA are set.
+      reason: First run installs TLC (tla2tools.jar 1.7.4) and Java through mise unless TLA2TOOLS and JAVA are set. Lean mode can install the pinned Lean 4 toolchain through mise.
     - host: registry.npmjs.org
       reason: Install Pele once to render a chart to SVG.
   bash:
