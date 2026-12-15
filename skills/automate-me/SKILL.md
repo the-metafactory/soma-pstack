@@ -14,6 +14,8 @@ triggers:
 
 A proposal that turns the principal's working conventions into automations on the four Soma home surfaces, each row backed by evidence from their own sessions or their own words, in plain prose, with nothing applied until the principal approves that row.
 
+## Result of a requested mode skill
+
 When the principal explicitly asks for a personal mode skill, the result is:
 
 One personal `-mode` skill that states the principal's working conventions, each backed by evidence from their own sessions or their own words, in plain prose, created or updated in place after the principal confirms it.
@@ -88,12 +90,12 @@ Read the three file surfaces in full before mining, so you can tell a new rule f
 
 Then confirm the mode with the principal, unless they already said which:
 
-- Update (the default for a repeat run): mine only history newer than the date of the last update (see Commands). the questions under Ask the principal then cover what changed or is missing, not what to capture from zero, and the proposal revises existing rules before it adds new ones.
+- Update (the default for a repeat run): mine only history newer than the date of the last update (see Commands). The questions under Ask the principal then cover what changed or is missing, not what to capture from zero, and the proposal revises existing rules before it adds new ones.
 - Fresh (rare): ask why before doing it, since a fresh pass re-proposes rules that already exist.
 
 ### Mine this workspace's history
 
-Take the last two to four weeks by default, or the history since the last update. On any other substrate, say that transcript mining is unsupported there and continue with the questions alone.
+Take the last two to four weeks by default, or the history since the last update. On a substrate not listed under Transcript stores, say that transcript mining is unsupported there and continue with the questions alone.
 
 Keep only turns the principal wrote. Drop tool results, notifications, teammate and subagent messages, system reminders, shell output, compaction summaries, slash-command markup (`<command-name>`, `<command-message>`), and prompts a scheduler or launcher wrote into the session, such as ranger's resume prompt for a parked node ("Node #N on … stopped and needs me"). A terse turn ("yes", "O1") means only what the agent asked just before it, so a miner reads that context in the source file.
 
@@ -157,7 +159,7 @@ Mine and ask as above, then draft one skill instead of routing every rule to the
 - The handle is the principal's first name or chosen identifier.
 - Group the rules under the headings that apply, such as response style, autonomy, subagents, prose and code discipline, review and verification, and process. Skip a heading with no specific rule.
 - Author it with the playbooks `authoring-a-skill` card and the `writing-for-agents` skill, and apply `humanizer` to every line.
-- Give the frontmatter a `description` that triggers on the principal's name, `/<handle>-mode` and "work in their style", not on words like "write code". Set `disable-model-invocation: true`. A skill cannot guarantee that it applies on every turn, so route a preference the principal wants always on to the communication contract or the behavior policy.
+- Give the frontmatter a `description` that says what the skill holds and names `/<handle>-mode`. Set `disable-model-invocation: true`, so only the slash command invokes it and no phrase triggers it. A skill cannot guarantee that it applies on every turn, so route a preference the principal wants always on to the communication contract or the behavior policy.
 - Put the draft in the proposal as its own row and show it to the principal. Write it into the Soma home only after they approve that row.
 
 ### Keep it honest

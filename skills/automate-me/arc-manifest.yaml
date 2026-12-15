@@ -14,6 +14,8 @@ upstream:
   commit: b5e70a6cd5086d029e369b7c46c1852b396912a5
 capabilities:
   filesystem:
+    # A transcript path the principal names is also read, and may fall
+    # outside these globs.
     read:
       - "./**"
       - "~/.claude/projects/**"

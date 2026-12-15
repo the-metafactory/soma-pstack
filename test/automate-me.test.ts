@@ -36,11 +36,13 @@ test("automate-me pins the upstream file and is listed in the root manifest", ()
 
 test("automate-me carries the confirmed ideal result, with the mode skill only on explicit request", () => {
   const ideal = /^## Ideal result\n\n([\s\S]*?)(?=\n## )/m.exec(skill)?.[1];
-  expect(ideal).toContain("One personal `-mode` skill that states the principal's working conventions, each backed by evidence from their own sessions or their own words, in plain prose, created or updated in place after the principal confirms it.");
+  const requested = /^## Result of a requested mode skill\n\n([\s\S]*?)(?=\n## )/m.exec(skill)?.[1];
+  expect(ideal).not.toContain("-mode");
+  expect(requested).toContain("One personal `-mode` skill that states the principal's working conventions, each backed by evidence from their own sessions or their own words, in plain prose, created or updated in place after the principal confirms it.");
   expect(ideal).toContain("A proposal that turns the principal's working conventions into automations on the four Soma home surfaces");
   expect(ideal).toContain("with nothing applied until the principal approves that row.");
   expect(ideal).toContain("the four Soma home surfaces, each row backed by evidence");
-  expect(ideal).toContain("When the principal explicitly asks for a personal mode skill");
+  expect(requested).toContain("When the principal explicitly asks for a personal mode skill");
   expect(skill).toContain("Propose a personal mode skill only when the principal explicitly asks for one.");
 });
 
