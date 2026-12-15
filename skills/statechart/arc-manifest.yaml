@@ -18,8 +18,11 @@ capabilities:
       - "./**"
     # /tmp holds the spec, config, view module and --out folder, in a scratch folder outside the repo.
     # The mise paths hold the first-run install of Java and TLC (XDG defaults, or MISE_DATA_DIR, MISE_CACHE_DIR and MISE_STATE_DIR when set).
+    # Lean mode runs lake setup-file on a Lake package, which writes .lake/ and may create lake-manifest.json there.
     write:
       - "/tmp/**"
+      - "./**/.lake/**"
+      - "./**/lake-manifest.json"
       - "~/.local/share/mise/**"
       - "~/.cache/mise/**"
       - "~/.local/state/mise/**"

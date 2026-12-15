@@ -50,6 +50,13 @@ test("statechart stays free of Cursor-only surfaces", () => {
   expect(violations).toEqual([]);
 });
 
+test("statechart keeps its core modelling rules", () => {
+  const skill = read("statechart", "SKILL.md");
+  expect(skill).toContain("replay each bug path against the real code");
+  expect(skill).toContain("Write each rule the operator agrees to as an `INVARIANT`");
+  expect(skill).toContain("never weaken a rule to make it hold");
+});
+
 test("statechart ships the command and the TLC runner it calls", () => {
   for (const file of ["scripts/statechart", "scripts/statechart.ts", "scripts/run.ts", "scripts/lean/Extract.lean", "references/render.md"]) {
     expect(existsSync(join(root, "skills/statechart", file))).toBe(true);
