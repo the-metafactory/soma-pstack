@@ -23,6 +23,10 @@ function section(text: string, heading: string): string {
   return text.split(`\n## ${heading}\n`)[1]!.split("\n## ")[0]!;
 }
 
+function arenaPhase(name: string): string {
+  return arena.split(`\n### Phase ${name}\n`)[1]!.split(/\n##+ /)[0]!;
+}
+
 test("interrogate runs only when asked, with an /interrogate trigger", () => {
   expect(frontmatter.name).toBe("interrogate");
   expect(frontmatter["disable-model-invocation"]).toBe(true);
@@ -40,13 +44,13 @@ test("interrogate pins the upstream file and is listed in the root manifest", ()
 });
 
 test("every arena phase interrogate cites exists in arena under that letter and name", () => {
-  const cited = [...skill.matchAll(/arena Phase ([A-F]) \(([^)]+)\)/g)].map(match => `## Phase ${match[1]}: ${match[2]}`);
+  const cited = [...skill.matchAll(/arena Phase ([A-F]) \(([^)]+)\)/g)].map(match => `### Phase ${match[1]}: ${match[2]}`);
   expect(new Set(cited)).toEqual(new Set([
-    "## Phase A: Frame", "## Phase B: Fan out", "## Phase C: Cross-judge",
-    "## Phase D: Pick a base", "## Phase E: Graft", "## Phase F: Verify",
+    "### Phase A: Frame", "### Phase B: Fan out", "### Phase C: Cross-judge",
+    "### Phase D: Pick a base", "### Phase E: Graft", "### Phase F: Verify",
   ]));
   for (const heading of cited) expect(arena, heading).toContain(`\n${heading}\n`);
-  const frame = arena.split("## Phase A: Frame")[1]!.split("\n## ")[0]!;
+  const frame = arenaPhase("A: Frame");
   expect(frame).toMatch(/\n3\. Pick the runners\./);
   expect(frame).toMatch(/\n4\. Give each candidate its own output location/);
 });
@@ -131,7 +135,7 @@ test("the adversary hand-off follows arena Phase B: labels, a reported path, and
 });
 
 test("interrogate keeps arena Phase B's named-directory sentence and skips its copy and dropout rules", () => {
-  const phaseB = section(arena, "Phase B: Fan out");
+  const phaseB = arenaPhase("B: Fan out");
   const kept = "A candidate in a directory you named gets that path.";
   expect(phaseB).toContain(kept);
   expect(phaseB).toContain("copy each artifact into `/tmp/arena-<slug>/candidate-<n>/`");
